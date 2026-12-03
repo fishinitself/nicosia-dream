@@ -216,6 +216,14 @@ html.credopen { overflow: hidden; }
     </ul>
     <p>These authors are in the public domain. The English lines are free translations made for this site. The other short Greek lines were written for this project.</p>
 
+    <h3>Sound</h3>
+    <p>Original guitar theme and variations with edited field recordings from Freesound (CC0):
+      <a href="https://freesound.org/people/radwoc/sounds/256782/">birds, grass and breeze by radwoc</a>,
+      <a href="https://freesound.org/people/Oscar%20de%20%C3%81vila/sounds/139981/">market by Oscar de Ávila</a>,
+      <a href="https://freesound.org/people/colorsCrimsonTears/sounds/538687/">passing car by colorsCrimsonTears</a>,
+      <a href="https://freesound.org/people/florianreichelt/sounds/459977/">wind by florianreichelt</a>, and
+      <a href="https://freesound.org/people/martats/sounds/156969/">fountain by martats</a>.</p>
+
     <h3>Typefaces</h3>
     <p>EB Garamond and IBM Plex Mono, both under the SIL Open Font License, served by Google Fonts.</p>
 
@@ -309,7 +317,6 @@ html.credopen { overflow: hidden; }
     if (b.op) b.node.style.setProperty('--photo-position', b.op);
     if (b.opNarrow) b.node.style.setProperty('--portrait-photo-position', b.opNarrow);
   });
-  (function () { var c = 0; B.forEach(function (b, i) { if (b.t === 'chap') c++; b.ci = c; }); })();
   B.forEach(function (b) {
     var translation = b.trn || b.sub;
     if (translation) {
@@ -318,411 +325,270 @@ html.credopen { overflow: hidden; }
     }
   });
 
-  // chapter -> sound profile (0 intro, 1 midday, 2 shadows, 3 dusk, 4 night, 5 dawn)
-  var PROF = [15];
-  // ---- sound: a synthesised street at five times of day (no melody) ----------------
+  // ---- score -----------------------------------------------------------------
   var audio = (function () {
-    var ctx = null, on = false, N = {}, lastCi = -1, nextEv = 0, nextBab = 0, lastEv = '', prevG = 0, lastShot = 0;
-    // chapter order: intro, midday, shadows, dusk, night, dawn
-    var BED = { stream: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, .7, 0, 0, 0, 0, 0], crowd: [0, 0, 0, 0, 0, 0, 0, 0, .8, 0, 0, 0, 0.2, 0.1, 0.15, 0, 0.12], hum: [0, 0, 0, 0, 0, 0, 0, .7, 0, 0, 0, 0, 0, 0.4, 0, 0, 0.12], cic: [0, .9, .3, .12, 0, 0, 0.3, 0, 0.3, 0.15, 0.1, 0.1, 0.2, 0, 0.1, 0.2, 1], cri: [0, 0, 0, .35, .9, .3, 0, 0.15, 0, 0, 0.1, 0.4, 0.3, 0.7, 0.1, 0, 0], wind: [.15, .2, .5, .3, .3, .4, 0.55, 0.2, 0.1, 0.5, 0.55, 0.3, 0.3, 0.15, 0.3, 0.3, 0.1],
-                city: [.5, .7, .4, .45, .35, .3, 0.12, 0.55, 0.4, 0.3, 0.22, 0.15, 0.5, 0.3, 0.25, 0.2, 0.35], fan: [.15, .3, .1, .1, .25, .05, 0, 0.3, 0, 0.1, 0.1, 0, 0.15, 0.12, 0.1, 0.18, 0.2] };
-    var EV = {
-      steps:     [.3, .4, .6, .4, .7, .3, 0.1, 0.2, 0.3, 0.5, 0.6, 0.15, 0.4, 0.3, 0.5, 0.2, 0.3],
-      car:       [.5, .7, .4, .5, .4, .3, 0.1, 0.3, 0.2, 0.3, 0.2, 0.1, 0.4, 0.3, 0.4, 0.15, 0.5],
-      moto:      [.1, .3, .2, .3, .3, .1, 0, 0.1, 0.2, 0.2, 0.1, 0, 0.3, 0.3, 0.5, 0.1, 0.5],
-      bike:      [.2, .3, .3, .4, .2, .2, 0.05, 0, 0.3, 0.2, 0.1, 0.1, 0.3, 0.1, 0.5, 0.1, 0.3],
-      clank:     [.1, .2, .4, .2, .4, .2, 0, 0.15, 0.2, 0.5, 0.2, 0.1, 0.3, 0.2, 0.5, 0.1, 0.3],
-      murmur:    [.2, .5, .2, .5, .3, 0, 0, 0.3, 1.2, 0.1, 0, 0, 0.4, 0.2, 0.2, 0.25, 0.4],
-      clink:     [0, .3, 0, .3, .1, 0, 0, 0.2, 0.5, 0, 0, 0, 0.35, 0.2, 0.4, 0.2, 0.4],
-      meow:      [0, 0, .05, .1, .3, .1, 0.05, 0.5, 0.1, 0.2, 0.15, 0.1, 0.2, 0.5, 0.3, 0.15, 0.1],
-      bird:      [.3, .4, .1, .2, 0, 1, 1.1, 0, 0.3, 0.2, 0, 0.6, 0.3, 0, 1.3, 0.5, 0.15],
-      sprinkler: [.2, .4, 0, .1, 0, .5, 0.5, 0, 0, 0, 0, 0.5, 0.3, 0, 0.9, 0.2, 0.2],
-      drip:      [0, 0, .2, .5, .2, .1, 0, 0.1, 0, 0.1, 0.35, 1, 0, 0.2, 0.4, 0.3, 0],
-      rustle:    [.3, .3, .5, .3, .3, .3, 0.6, 0.1, 0.6, 0.4, 0.7, 0.5, 0.3, 0.4, 0.6, 0.6, 0.2],
-      plane:     [.1, .2, .1, .2, .1, .1, 0.1, 0.1, 0.1, 0.3, 0.2, 0.1, 0.2, 0.15, 0.3, 0.2, 0.4],
-      bee:       [0, 0, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.2],
-      fall:      [0, 0, 0, 0, 0, 0, .6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-      heels:     [0, 0, 0, 0, 0, 0, 0, 1.1, 0.3, 0.2, 0.2, 0, 0.2, 0.25, 0.35, 0, 0.3],
-      chime:     [0, 0, 0, 0, 0, 0, 0, .6, 0.1, 0, 0, 0, 0, 0, 0, 0.15, 0],
-      revmurmur: [0, 0, 0, 0, 0, 0, 0, .8, 0, 0, 0.4, 0, 0, 0, 0, 0, 0],
-      crate:     [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0.2, 0, 0],
-      coins:     [0, 0, 0, 0, 0, 0, 0, 0, .8, 0, 0, 0, 0, 0, 0, 0, 0],
-      bikebell:  [0, 0, 0, 0, 0, 0, 0, 0, .5, 0, 0, 0, 0.3, 0, 0.4, 0, 0.3],
-      shells:    [0, 0, 0, 0, 0, 0, 0, 0, .7, 0, 0, 0, 0, 0, 0, 0, 0],
-      spray:     [0, 0, 0, 0, 0, 0, 0, 0, 0, .9, 0, 0, 0, 0, 0, 0, 0],
-      fence:     [0, 0, 0, 0, 0, 0, 0, 0, 0, .7, 0, 0, 0, 0, 0, 0, 0],
-      clap:      [0, 0, 0, 0, 0, 0, 0, 0, 0, .5, 0.15, 0, 0, 0, 0, 0, 0],
-      tick:      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, .8, 0, 0, 0.4, 0, 0.7, 0.3],
-      breath:    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, .6, 0, 0, 0.3, 0, 0.6, 0],
-      frog:      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, .7, 0, 0, 0, 0, 0],
-      splash:    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, .5, 0, 0, 0, 0, 0],
-      raindrops: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, .6, 0, 0, 0, 0, 0],
-      swifts:    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0.1],
-      rolldown:  [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, .6, 0.2, 0, 0, 0.3],
-      lampbuzz:  [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
-      distmusic: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, .9, 0, 0, 0],
-      dog:       [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, .6, 0.3, 0, 0.1],
-      rollup:    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0.2],
-      broom:     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, .8, 0, 0],
-      creak:     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0],
-      compressor:[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
-      siren:     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, .5],
-      scoop:     [0, 0, 0, 0, 0, 0, 0, 0, .6, 0, 0, 0, 0, 0, 0, 0, 0],
-      bell:      [0, 0, 0, .15, 0, .15, 0, 0, 0, 0.35, 0.2, 0, 0.6, 0.2, 0.5, 0.35, 0.2]
+    // Theme, wind, birds and grass, market, fountain, distant traffic.
+    var files = ['theme', 'wind', 'garden', 'market', 'fountain', 'traffic'];
+    var profiles = {
+      "prologue": [0.70, 0.12, 0,    0,    0,    0],
+      "midday":   [0.56, 0.23, 0,    0,    0,    0.19],
+      "gardens":  [0.54, 0.24, 0.62, 0,    0,    0],
+      "market":   [0.40, 0,    0,    0.73, 0,    0.08],
+      "walls":    [0.36, 0.26, 0,    0,    0,    0.09],
+      "shadows":  [0.30, 0.19, 0.05, 0,    0,    0],
+      "figures":  [0.47, 0.14, 0,    0,    0,    0.10],
+      "waters":   [0.36, 0.13, 0.07, 0,    0.61, 0],
+      "dusk":     [0.58, 0.32, 0.09, 0,    0,    0.08],
+      "night":    [0.26, 0.19, 0,    0,    0,    0.05],
+      "dawn":     [0.59, 0.22, 0.39, 0,    0,    0],
+      "end":      [0,    0,    0,    0,    0,    0]
     };
-    var EVN = Object.keys(EV);
-    var EXTRA = ['colorIn'];
-    function rnd(a, b) { return a + Math.random() * (b - a); }
-    function noiseSrc(t) {
-      var s = ctx.createBufferSource(); s.buffer = N.noiseBuf; s.loop = true; s.start(t || 0, Math.random() * 1.5); return s;
+    // A few frame-specific accents within otherwise continuous chapter ambiences.
+    var accents = {
+      "040": { traffic: 0.48 },                  // Amber traffic light
+      "041": { traffic: 0.31 },
+      "131": { garden: 0.78 },                   // Trees and flowering courtyards
+      "181": { garden: 0.77 },
+      "150": { market: 0.88 },                   // Voices and bargaining
+      "026": { market: 0.52, traffic: 0.23 },    // Café tables by the street
+      "043": { market: 0.21 },
+      "072": { market: 0.10, theme: 0.62 },      // Guitars take over from voices
+      "038": { traffic: 0.30 },                  // No parking
+      "215": { traffic: 0.16 },
+      "129": { fountain: 0.90 },                 // The water sequence
+      "178": { fountain: 0.86 },
+      "191": { fountain: 0.27 },                 // Hose in the yard
+      "006": { traffic: 0.34 },                  // Petrol station at night
+      "124": { traffic: 0.25 },
+      "012": { garden: 0.15 },                   // In the doorway
+      "146": { garden: 0.61 },                   // Table under a tree
+      "121": { theme: 0.32, garden: 0.16 }       // Last image before the coda
+    };
+    var sceneMixes = B.map(function (beat) {
+      var profile = profiles[beat.t === 'end' ? 'end' : beat.sec];
+      var accent = beat.img && accents[beat.img[0]];
+      return files.map(function (name, index) {
+        var gain = accent && accent[name] !== undefined ? accent[name] : profile[index];
+        return beat.src ? gain * (name === 'theme' ? 0.58 : 0.72) : gain;
+      });
+    });
+    var movements = {
+      prologue: 'opening', midday: 'opening', gardens: 'trees',
+      walls: 'walls', shadows: 'walls', figures: 'walls',
+      dusk: 'last-light', dawn: 'last-light'
+    };
+    var musicProgress = {};
+    var ctx, analyser, meterData, loading, playback, origin, cachedMovement;
+    var position = 0, revision = 0, enabled = false;
+
+    async function loadBuffer(name) {
+      var response = await fetch('audio/' + name + '.mp3');
+      if (!response.ok) throw new Error('Could not load score layer: ' + name);
+      return ctx.decodeAudioData(await response.arrayBuffer());
     }
-    function reverb() {
-      var len = ctx.sampleRate * 3.2, b = ctx.createBuffer(2, len, ctx.sampleRate);
-      for (var c = 0; c < 2; c++) { var d = b.getChannelData(c); for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.5); }
-      var cv = ctx.createConvolver(); cv.buffer = b; return cv;
-    }
-    function lfo(f, depth, target, type) {
-      var o = ctx.createOscillator(); o.type = type || 'sine'; o.frequency.value = f;
-      var g = ctx.createGain(); g.gain.value = depth; o.connect(g); g.connect(target); o.start(); return o;
-    }
-    function filt(type, f, q) { var b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; if (q) b.Q.value = q; return b; }
-    // route a sound to the mix at a stereo position, with some of it sent to the room
-    function out(node, pan, wet) {
-      var pn = ctx.createStereoPanner ? ctx.createStereoPanner() : ctx.createGain();
-      if (pn.pan) pn.pan.value = pan; node.connect(pn); pn.connect(N.dry);
-      var sg = ctx.createGain(); sg.gain.value = wet; pn.connect(sg); sg.connect(N.rev); return pn;
-    }
-    function burst(t, dur, ftype, f, q, peak, a, pan, wet) {          // a short shaped puff of noise
-      var src = noiseSrc(t), fl = filt(ftype, f, q), g = ctx.createGain();
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      src.connect(fl); fl.connect(g); out(g, pan, wet); src.stop(t + dur + 0.05);
-    }
-    function ping(t, f0, f1, dur, peak, pan, wet, type) {              // a short tone with a pitch slide
-      var o = ctx.createOscillator(), g = ctx.createGain(); o.type = type || 'sine';
-      o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur * 0.6);
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      o.connect(g); out(g, pan, wet); o.start(t); o.stop(t + dur + 0.05);
-    }
-    function sweepPass(t, dur, peak, f0, f1, pan0, pan1, wet, src2) {  // something passing by: swell, filter sweep, stereo move
-      var src = noiseSrc(t), fl = filt('lowpass', f0, 0.8), g = ctx.createGain();
-      fl.frequency.setValueAtTime(f0, t); fl.frequency.linearRampToValueAtTime(f1, t + dur * 0.5); fl.frequency.linearRampToValueAtTime(f0, t + dur);
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + dur * 0.5); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      src.connect(fl); fl.connect(g); var pn = out(g, pan0, wet);
-      if (pn.pan) pn.pan.linearRampToValueAtTime(pan1, t + dur);
-      src.stop(t + dur + 0.1); return { g: g, pn: pn };
-    }
-    var E = {
-      steps: function (t) {
-        var n = Math.floor(rnd(5, 10)), pan = rnd(-0.8, 0.8), dp = rnd(-0.08, 0.08), v = rnd(0.05, 0.1), gap = rnd(0.5, 0.64);
-        for (var k = 0; k < n; k++) {
-          var tt = t + k * gap + rnd(-0.03, 0.03);
-          burst(tt, 0.09, 'bandpass', rnd(800, 1500), 1.3, v, 0.004, pan, 0.35);
-          ping(tt, 110, 55, 0.07, v * 0.6, pan, 0.2);
-          pan = Math.max(-0.95, Math.min(0.95, pan + dp));
-        }
-      },
-      car: function (t) { var d = rnd(3.2, 5), s = Math.random() < 0.5 ? -1 : 1; sweepPass(t, d, rnd(0.07, 0.12), 260, 1500, 0.9 * s, -0.9 * s, 0.3); },
-      moto: function (t) {
-        var d = rnd(2.2, 3.2), s = Math.random() < 0.5 ? -1 : 1, o = ctx.createOscillator(), fl = filt('lowpass', 700), g = ctx.createGain();
-        o.type = 'sawtooth'; o.frequency.setValueAtTime(62, t); o.frequency.linearRampToValueAtTime(98, t + d * 0.45); o.frequency.linearRampToValueAtTime(54, t + d);
-        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.035, t + d * 0.45); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-        o.connect(fl); fl.connect(g); var pn = out(g, 0.9 * s, 0.3); if (pn.pan) pn.pan.linearRampToValueAtTime(-0.9 * s, t + d);
-        o.start(t); o.stop(t + d + 0.1); sweepPass(t, d, 0.04, 400, 1800, 0.9 * s, -0.9 * s, 0.2);
-      },
-      bike: function (t) {                                            // freewheel ticks slowing down
-        var pan = rnd(-0.7, 0.7), gap = 0.028, tt = t;
-        for (var k = 0; k < 30; k++) { burst(tt, 0.02, 'bandpass', 3400, 4, 0.11, 0.002, pan, 0.25); tt += gap; gap *= 1.07; }
-      },
-      clank: function (t) {                                           // a gate or a metal door somewhere
-        var pan = rnd(-0.8, 0.8), f = rnd(380, 520);
-        burst(t, 0.05, 'highpass', 1800, 0.7, 0.08, 0.002, pan, 0.5);
-        ping(t, f, f * 0.98, 0.5, 0.035, pan, 0.6); ping(t, f * 2.36, f * 2.3, 0.35, 0.02, pan, 0.6);
-      },
-      murmur: function (t) {                                          // voices too far away to understand
-        var d = rnd(2, 4), pan = rnd(-0.7, 0.7), src = noiseSrc(t), a = filt('bandpass', 700, 3), b = filt('bandpass', 1700, 4), g = ctx.createGain(), sum = ctx.createGain();
-        lfo(rnd(3, 5), 350, a.frequency); lfo(rnd(2, 4), 600, b.frequency);
-        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.06, t + d * 0.4); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-        src.connect(a); src.connect(b); a.connect(sum); b.connect(sum); sum.connect(g); out(g, pan, 0.7); src.stop(t + d + 0.1);
-      },
-      clink: function (t) {                                           // glass on a saucer
-        var pan = rnd(-0.6, 0.6), f = rnd(2300, 2700);
-        ping(t, f, f, 0.3, 0.03, pan, 0.5); ping(t, f * 1.5, f * 1.5, 0.22, 0.018, pan, 0.5);
-        ping(t + rnd(0.35, 0.6), f * 1.12, f * 1.12, 0.25, 0.02, pan, 0.5);
-      },
-      meow: function (t) {
-        var pan = rnd(-0.7, 0.7), o = ctx.createOscillator(), a = filt('bandpass', 1300, 2.5), fl = filt('lowpass', 3000), g = ctx.createGain(), v = ctx.createOscillator(), vg = ctx.createGain();
-        o.type = 'sawtooth'; o.frequency.setValueAtTime(470, t); o.frequency.linearRampToValueAtTime(760, t + 0.14); o.frequency.linearRampToValueAtTime(500, t + 0.5);
-        v.frequency.value = 7; vg.gain.value = 22; v.connect(vg); vg.connect(o.frequency);
-        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.03, t + 0.06); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
-        o.connect(a); a.connect(fl); fl.connect(g); out(g, pan, 0.55); o.start(t); v.start(t); o.stop(t + 0.6); v.stop(t + 0.6);
-      },
-      bird: function (t) {
-        var n = Math.floor(rnd(2, 6)), pan = rnd(-0.8, 0.8), f = rnd(2800, 4200), up = Math.random() < 0.6, tt = t;
-        for (var k = 0; k < n; k++) { ping(tt, f, f * (up ? rnd(1.25, 1.6) : rnd(0.6, 0.8)), 0.1, 0.022, pan, 0.4); tt += rnd(0.11, 0.2); f *= rnd(0.96, 1.05); }
-      },
-      sprinkler: function (t) {                                       // a garden sprinkler: tsk-tsk-tsk and the swing back
-        var n = Math.floor(rnd(7, 11)), pan = rnd(-0.6, 0.6);
-        for (var k = 0; k < n; k++) burst(t + k * 0.21, 0.07, 'bandpass', 4300, 1.6, 0.075, 0.003, pan, 0.2);
-        burst(t + n * 0.21 + 0.1, 0.8, 'bandpass', 3000, 0.9, 0.04, 0.25, pan, 0.2);
-      },
-      drip: function (t) {
-        var pan = rnd(-0.7, 0.7), n = Math.floor(rnd(1, 4)), tt = t;
-        for (var k = 0; k < n; k++) { var f = rnd(1000, 1500); ping(tt, f, f * 0.65, 0.14, 0.03, pan, 0.8); tt += rnd(0.4, 1.1); }
-      },
-      rustle: function (t) {
-        var pan = rnd(-0.8, 0.8);
-        for (var k = 0; k < 14; k++) burst(t + Math.random() * 0.9, rnd(0.015, 0.04), 'highpass', rnd(2600, 4200), 0.7, rnd(0.02, 0.06), 0.002, pan, 0.3);
-      },
-      plane: function (t) { var s = Math.random() < 0.5 ? -1 : 1; sweepPass(t, rnd(8, 12), 0.14, 150, 420, 0.7 * s, -0.7 * s, 0.5); },
-      bell: function (t) {                                            // a single distant strike
-        var f = rnd(170, 230), pan = rnd(-0.5, 0.5), P = [1, 2.4, 3.0, 4.1], V = [0.04, 0.02, 0.014, 0.007];
-        for (var k = 0; k < P.length; k++) ping(t, f * P[k], f * P[k] * 0.997, 5.5 / (1 + k * 0.5), V[k], pan, 0.9);
-      },
-      swifts: function (t) {                                           // swifts screaming past at dusk
-        var pan = rnd(-0.8, 0.8), g, k;
-        for (g = 0; g < 2; g++) { var t0 = t + g * rnd(0.35, 0.7); for (k = 0; k < Math.floor(rnd(5, 9)); k++) ping(t0 + k * 0.055, rnd(4000, 4800), rnd(6200, 7400), 0.05, 0.018, pan, 0.4); pan = -pan * 0.7; }
-      },
-      rolldown: function (t) {                                         // a shop's roller shutter pulled down
-        var pan = rnd(-0.7, 0.7), k;
-        burst(t, 0.9, 'lowpass', 320, 0.8, 0.06, 0.05, pan, 0.5);
-        for (k = 0; k < 26; k++) burst(t + k * 0.032, 0.04, 'bandpass', rnd(900, 1700), 1.2, 0.05, 0.001, pan, 0.5);
-        ping(t + 0.95, 130, 90, 0.25, 0.06, pan, 0.6); burst(t + 0.95, 0.08, 'lowpass', 600, 1, 0.08, 0.002, pan, 0.6);
-      },
-      lampbuzz: function (t) {                                         // a failing street lamp: buzz and flicker
-        var pan = rnd(-0.7, 0.7), k, tt = t;
-        for (k = 0; k < Math.floor(rnd(4, 9)); k++) { burst(tt, rnd(0.04, 0.12), 'bandpass', 100 + rnd(0, 20), 4, 0.07, 0.003, pan, 0.2); ping(tt, 100, 100, rnd(0.04, 0.1), 0.03, pan, 0.2, 'sawtooth'); tt += rnd(0.05, 0.22); }
-      },
-      distmusic: function (t) {                                        // muffled bass beat and a stretched chord from far away
-        var pan = rnd(-0.8, 0.8), k, f = rnd(90, 130);
-        for (k = 0; k < 6; k++) ping(t + k * 0.48, 70, 42, 0.3, 0.07, pan, 0.8);
-        ping(t, f, f * 1.003, 3.2, 0.018, pan, 0.9, 'triangle'); ping(t, f * 1.5, f * 1.5 * 1.004, 3.2, 0.014, pan, 0.9, 'triangle'); ping(t, f * 1.19, f * 1.19, 3.2, 0.01, pan, 0.9, 'triangle');
-      },
-      dog: function (t) {                                              // a far dog, two or three barks
-        var pan = rnd(-0.9, 0.9), n = Math.floor(rnd(2, 4)), k;
-        for (k = 0; k < n; k++) { ping(t + k * 0.42, 420, 240, 0.16, 0.05, pan, 0.8, 'sawtooth'); burst(t + k * 0.42, 0.14, 'bandpass', 900, 2, 0.04, 0.005, pan, 0.8); }
-      },
-      rollup: function (t) {                                           // a roller shutter hauled up: rattle, then a thud at the top
-        var pan = rnd(-0.7, 0.7), k;
-        for (k = 0; k < 30; k++) burst(t + k * 0.03, 0.04, 'bandpass', rnd(800, 1500) + k * 12, 1.2, 0.04, 0.001, pan, 0.5);
-        burst(t + 0.95, 0.1, 'lowpass', 500, 1, 0.09, 0.002, pan, 0.6); ping(t + 0.95, 120, 80, 0.3, 0.05, pan, 0.6);
-      },
-      broom: function (t) {                                            // somebody sweeping the pavement
-        var pan = rnd(-0.8, 0.8), k, n = Math.floor(rnd(4, 8));
-        for (k = 0; k < n; k++) burst(t + k * 0.55, 0.4, 'bandpass', rnd(2600, 3600), 0.8, 0.035, 0.12, pan, 0.4);
-      },
-      creak: function (t) {                                            // a balcony door swinging on dry hinges
-        var pan = rnd(-0.5, 0.5), f = rnd(180, 260);
-        ping(t, f, f * 1.8, 1.1, 0.03, pan, 0.5, 'sawtooth'); ping(t + 0.1, f * 1.5, f * 2.6, 0.9, 0.015, pan, 0.5, 'square');
-        burst(t, 1.1, 'bandpass', 1200, 3, 0.015, 0.4, pan, 0.4);
-      },
-      compressor: function (t) {                                       // an air-conditioner kicks in: shudder, then a steady drone
-        var pan = rnd(-0.8, 0.8), k;
-        burst(t, 0.25, 'lowpass', 220, 1, 0.08, 0.01, pan, 0.3);
-        ping(t, 60, 100, 4.5, 0.05, pan, 0.4, 'sawtooth'); ping(t + 0.1, 120, 120, 4, 0.02, pan, 0.4, 'square');
-        for (k = 0; k < 8; k++) burst(t + 0.05 + k * 0.04, 0.03, 'bandpass', rnd(300, 700), 2, 0.03, 0.002, pan, 0.3);
-      },
-      siren: function (t) {                                            // a far siren, a long wail that rises and falls
-        var pan = rnd(-0.9, 0.9), k;
-        for (k = 0; k < 3; k++) ping(t + k * 1.6, 620, 900, 1.6, 0.012, pan, 0.9, 'triangle');
-      },
-      frog: function (t) {                                             // a few croaks from the canal
-        var n = Math.floor(rnd(3, 7)), pan = rnd(-0.7, 0.7), f = rnd(140, 190), k;
-        for (k = 0; k < n; k++) ping(t + k * rnd(0.12, 0.17), f, f * 0.7, 0.08, 0.028, pan, 0.5, 'sawtooth');
-      },
-      splash: function (t) {                                           // something small drops into water
-        var pan = rnd(-0.7, 0.7), k;
-        burst(t, 0.35, 'lowpass', 1400, 0.8, 0.07, 0.01, pan, 0.6);
-        for (k = 0; k < 3; k++) ping(t + 0.1 + k * rnd(0.12, 0.25), rnd(900, 1300), 500, 0.12, 0.025, pan, 0.8);
-      },
-      raindrops: function (t) {                                        // rain tapping on glass
-        var n = Math.floor(rnd(14, 25)), pan = rnd(-0.5, 0.5), k;
-        for (k = 0; k < n; k++) { var tt = t + Math.random() * 2.2; burst(tt, 0.02, 'bandpass', 4000, 2, 0.04, 0.001, pan, 0.4); ping(tt, 1800, 900, 0.02, 0.01, pan, 0.4); }
-      },
-      tick: function (t) {                                             // a clock somewhere, slow, tick and tock
-        var pan = rnd(-0.6, 0.6), n = Math.floor(rnd(5, 9)), k;
-        for (k = 0; k < n; k++) { burst(t + k * 0.9, 0.025, 'bandpass', k % 2 ? 1400 : 1900, 3, 0.07, 0.001, pan, 0.6); ping(t + k * 0.9, k % 2 ? 700 : 950, 600, 0.03, 0.02, pan, 0.5); }
-      },
-      breath: function (t) {                                           // something large and slow breathes nearby
-        var d = rnd(3, 4.2), pan = rnd(-0.6, 0.6), src = noiseSrc(t), fl = filt('bandpass', 500, 1.2), g = ctx.createGain();
-        fl.frequency.setValueAtTime(500, t); fl.frequency.linearRampToValueAtTime(900, t + d * 0.45); fl.frequency.linearRampToValueAtTime(420, t + d);
-        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.045, t + d * 0.45); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-        src.connect(fl); fl.connect(g); out(g, pan, 0.7); src.stop(t + d + 0.1);
-      },
-      spray: function (t) {                                            // a spray-paint can: shake, then the hiss
-        var pan = rnd(-0.6, 0.6), k, tt = t;
-        for (k = 0; k < 11; k++) { burst(tt, 0.025, 'bandpass', rnd(2200, 3200), 3, 0.05, 0.001, pan, 0.4); tt += 0.07 + Math.random() * 0.03; }
-        burst(tt + 0.1, rnd(0.6, 1.0), 'highpass', 4200, 0.7, 0.05, 0.05, pan, 0.35);
-      },
-      fence: function (t) {                                            // a chain-link fence shaken once
-        var pan = rnd(-0.7, 0.7), k;
-        for (k = 0; k < 18; k++) burst(t + k * 0.02 + Math.random() * 0.02, 0.05, 'highpass', rnd(2800, 4500), 1, 0.06 * Math.exp(-k / 8), 0.001, pan, 0.4);
-        ping(t, 160, 110, 0.4, 0.04, pan, 0.5);
-      },
-      clap: function (t) {                                             // a single clap in an empty alley, long echo
-        var pan = rnd(-0.4, 0.4);
-        burst(t, 0.035, 'highpass', 1400, 0.8, 0.14, 0.001, pan, 1.0); burst(t + 0.11, 0.05, 'bandpass', 900, 1, 0.025, 0.002, pan, 1.0);
-      },
-      shells: function (t) {                                           // a scoop turns over a basket of snail shells
-        var n = Math.floor(rnd(22, 34)), pan = rnd(-0.5, 0.5);
-        for (var k = 0; k < n; k++) burst(t + Math.random() * 1.3, 0.018, 'bandpass', rnd(3000, 6000), 3, rnd(0.015, 0.04), 0.001, pan, 0.35);
-      },
-      scoop: function (t) {                                            // a metal scoop dragged through the market
-        var pan = rnd(-0.6, 0.6), src = noiseSrc(t), fl = filt('bandpass', 1500, 2), g = ctx.createGain();
-        fl.frequency.setValueAtTime(1500, t); fl.frequency.exponentialRampToValueAtTime(3600, t + 0.5);
-        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05, t + 0.12); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
-        src.connect(fl); fl.connect(g); out(g, pan, 0.4); src.stop(t + 0.6);
-      },
-      crate: function (t) {                                            // wooden crates knocked together
-        var n = Math.floor(rnd(2, 5)), pan = rnd(-0.7, 0.7), tt = t;
-        for (var k = 0; k < n; k++) { burst(tt, 0.06, 'lowpass', 700, 1, 0.13, 0.002, pan, 0.4); ping(tt, 230, 120, 0.1, 0.07, pan, 0.4); tt += rnd(0.12, 0.34); }
-      },
-      coins: function (t) {                                            // change counted into a hand
-        var n = Math.floor(rnd(8, 14)), pan = rnd(-0.6, 0.6);
-        for (var k = 0; k < n; k++) { var f = rnd(3500, 6200); ping(t + Math.random() * 0.9, f, f * 0.97, 0.07, 0.016, pan, 0.5); }
-      },
-      bikebell: function (t) {                                         // a bicycle bell, shaken
-        var pan = rnd(-0.7, 0.7), v = 0.024;
-        for (var k = 0; k < 8; k++) { ping(t + k * 0.045, 2800 + (k % 2) * 90, 2780, 0.12, v, pan, 0.5); v *= 0.82; }
-      },
-      heels: function (t) {                                            // heels on stone, walking away
-        var n = Math.floor(rnd(6, 10)), pan = rnd(-0.6, 0.6), dp = rnd(-0.1, 0.1), v = rnd(0.07, 0.11), gap = rnd(0.42, 0.56);
-        for (var k = 0; k < n; k++) {
-          var tt = t + k * gap + rnd(-0.02, 0.02);
-          burst(tt, 0.05, 'bandpass', rnd(2200, 3200), 2, v, 0.002, pan, 0.65); ping(tt, 900, 420, 0.04, v * 0.4, pan, 0.5);
-          pan = Math.max(-0.95, Math.min(0.95, pan + dp)); v *= 0.88;
-        }
-      },
-      chime: function (t) {                                            // a shop door chime, inharmonic, not a tune
-        var pan = rnd(-0.7, 0.7), f = rnd(1800, 2600), R = [1, 1.51, 2.38], k;
-        for (k = 0; k < 3; k++) ping(t + k * rnd(0.05, 0.09), f * R[k], f * R[k] * 0.995, 0.55, 0.022, pan, 0.7);
-      },
-      revmurmur: function (t) {                                        // voices played backwards: swell then cut
-        var d = rnd(1.6, 2.6), pan = rnd(-0.7, 0.7), src = noiseSrc(t), a = filt('bandpass', 650, 3), b2 = filt('bandpass', 1800, 4), g = ctx.createGain(), sum = ctx.createGain();
-        lfo(rnd(3, 5), 320, a.frequency); lfo(rnd(2, 4), 560, b2.frequency);
-        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.07, t + d * 0.93); g.gain.linearRampToValueAtTime(0.0001, t + d);
-        src.connect(a); src.connect(b2); a.connect(sum); b2.connect(sum); sum.connect(g); out(g, pan, 0.6); src.stop(t + d + 0.1);
-      },
-      bee: function (t) {                                             // a bee passes close: buzz swells and drops
-        var d = rnd(2.6, 4), s = Math.random() < 0.5 ? -1 : 1, o = ctx.createOscillator(), fl = filt('bandpass', 700, 1.2), g = ctx.createGain(), v = ctx.createOscillator(), vg = ctx.createGain();
-        o.type = 'sawtooth'; o.frequency.setValueAtTime(rnd(205, 235), t);
-        v.frequency.value = rnd(5, 8); vg.gain.value = 9; v.connect(vg); vg.connect(o.frequency);
-        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.045, t + d * 0.5); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-        o.connect(fl); fl.connect(g); var pn = out(g, 0.85 * s, 0.35); if (pn.pan) pn.pan.linearRampToValueAtTime(-0.85 * s, t + d);
-        o.start(t); v.start(t); o.stop(t + d + 0.1); v.stop(t + d + 0.1);
-      },
-      fall: function (t) {                                            // a ripe orange drops on gravel and rolls
-        var pan = rnd(-0.7, 0.7);
-        burst(t, 0.1, 'lowpass', 500, 1, 0.16, 0.003, pan, 0.4); ping(t, 120, 55, 0.14, 0.09, pan, 0.4);
-        var tt = t + 0.18, gap = 0.05;
-        for (var k = 0; k < 14; k++) { burst(tt, 0.03, 'bandpass', rnd(900, 1500), 1.5, 0.035, 0.002, pan, 0.3); tt += gap; gap *= 1.12; }
-      },
-      colorIn: function (t) {                                         // colour switching on: a glassy sweep, no pitch
-        var src = noiseSrc(t), fl = filt('bandpass', 1200, 3), g = ctx.createGain(), pn = out(g, 0, 0.9);
-        fl.frequency.setValueAtTime(1200, t); fl.frequency.exponentialRampToValueAtTime(7200, t + 1.1);
-        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.06, t + 0.5); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.3);
-        src.connect(fl); fl.connect(g); src.stop(t + 1.4);
-      },
-      shutter: function (t) {                                         // the photograph being taken
-        burst(t, 0.012, 'bandpass', 2300, 2, 0.2, 0.001, 0, 0.15); ping(t, 1700, 900, 0.01, 0.05, 0, 0.1);
-        burst(t + 0.075, 0.018, 'lowpass', 1300, 1, 0.14, 0.001, 0, 0.2);
+
+    function load() {
+      if (!loading) {
+        loading = Promise.all(files.slice(1).map(loadBuffer)).catch(function (error) {
+          loading = null;
+          throw error;
+        });
       }
-    };
-    function build() {
-      var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
-      ctx = new AC();
-      var comp = ctx.createDynamicsCompressor(); comp.connect(ctx.destination);
-      N.analyser = ctx.createAnalyser(); N.analyser.fftSize = 1024; comp.connect(N.analyser);
-      N.master = ctx.createGain(); N.master.gain.value = 0; N.master.connect(comp);
-      N.lp = filt('lowpass', 5200, 0.3); N.lp.connect(N.master);
-      N.rev = reverb(); var rg = ctx.createGain(); rg.gain.value = 0.7; N.rev.connect(rg); rg.connect(N.lp);
-      N.dry = ctx.createGain(); N.dry.gain.value = 0.85; N.dry.connect(N.lp);
-      var nb = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = nb.getChannelData(0);
-      for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; N.noiseBuf = nb;
-      function bed(name, node) { N[name] = ctx.createGain(); N[name].gain.value = 0; node.connect(N[name]); N[name].connect(N.dry); return N[name]; }
-      // cicadas
-      var cb = filt('bandpass', 5400, 2.2), cam = ctx.createGain(); cam.gain.value = 0.5; noiseSrc().connect(cb); cb.connect(cam);
-      lfo(37, 0.5, cam.gain, 'square'); lfo(0.11, 0.25, cam.gain); bed('cic', cam);
-      // crickets
-      var kb = filt('bandpass', 4300, 14), kam = ctx.createGain(); kam.gain.value = 0.5; noiseSrc().connect(kb); kb.connect(kam);
-      lfo(5.6, 0.5, kam.gain, 'square'); lfo(0.17, 0.3, kam.gain); bed('cri', kam);
-      // wind
-      var wl = filt('lowpass', 520), wam = ctx.createGain(); wam.gain.value = 0.6; noiseSrc().connect(wl); wl.connect(wam); lfo(0.07, 0.35, wam.gain); bed('wind', wam);
-      // far-off city: low rumble of traffic plus a little mid hiss
-      var cl = filt('lowpass', 150, 0.7), cg = ctx.createGain(); cg.gain.value = 1; noiseSrc().connect(cl); cl.connect(cg); lfo(0.05, 0.3, cg.gain);
-      var ch = filt('bandpass', 900, 0.6), chg = ctx.createGain(); chg.gain.value = 0.12; noiseSrc().connect(ch); ch.connect(chg); chg.connect(cg); bed('city', cg);
-      // air-conditioner fan: broad noise, no pitch
-      var fb = filt('bandpass', 420, 0.8), fg = ctx.createGain(); fg.gain.value = 1; noiseSrc().connect(fb); fb.connect(fg); lfo(0.13, 0.15, fg.gain); bed('fan', fg);
-      // electric hum of a shop window: 50 Hz and its first harmonics, barely there
-      var hu = ctx.createGain(); hu.gain.value = 1;
-      [50, 100, 150].forEach(function (f, i) { var o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f; var og = ctx.createGain(); og.gain.value = 1 / (i + 1); o.connect(og); og.connect(hu); o.start(); });
-      lfo(0.21, 0.12, hu.gain); bed('hum', hu);
-      // far-off market hubbub: two bands of noise with slow swell, no words
-      var w1 = filt('bandpass', 700, 0.8), w2 = filt('bandpass', 1500, 1.2), wg = ctx.createGain(); wg.gain.value = 0.7;
-      noiseSrc().connect(w1); noiseSrc().connect(w2); w1.connect(wg); w2.connect(wg); lfo(0.31, 0.25, wg.gain); lfo(0.07, 0.2, wg.gain); bed('crowd', wg);
-      // running water: two bands of noise, slowly varying
-      var r1 = filt('bandpass', 1100, 0.6), r2 = filt('bandpass', 2800, 0.8), rg = ctx.createGain(); rg.gain.value = 0.6;
-      noiseSrc().connect(r1); noiseSrc().connect(r2); r1.connect(rg); r2.connect(rg); lfo(0.45, 0.2, rg.gain); lfo(0.13, 0.15, rg.gain); bed('stream', rg);
-      return true;
+      return loading;
     }
-    function setChapter(ci) {
-      var t = ctx.currentTime;
-      N.cic.gain.setTargetAtTime(BED.cic[ci] * 0.05, t, 2.0);
-      N.cri.gain.setTargetAtTime(BED.cri[ci] * 0.045, t, 2.0);
-      N.wind.gain.setTargetAtTime(BED.wind[ci] * 0.16, t, 2.4);
-      N.city.gain.setTargetAtTime(BED.city[ci] * 0.55, t, 2.4);
-      N.fan.gain.setTargetAtTime(BED.fan[ci] * 0.05, t, 2.4);
-      N.stream.gain.setTargetAtTime(BED.stream[ci] * 0.045, t, 2.4);
-      N.crowd.gain.setTargetAtTime(BED.crowd[ci] * 0.05, t, 2.4);
-      N.hum.gain.setTargetAtTime(BED.hum[ci] * 0.012, t, 2.4);
+
+    function mix(track) {
+      var index = Math.floor(position);
+      var right = Math.min(index + 1, sceneMixes.length - 1);
+      return lerp(sceneMixes[index][track], sceneMixes[right][track], sm(position - index));
     }
-    function pickEvent(ci) {
-      var tot = 0, k, w = [];
-      for (k = 0; k < EVN.length; k++) { var x = EV[EVN[k]][ci] * (EVN[k] === lastEv ? 0.15 : 1); w.push(x); tot += x; }
-      var r = Math.random() * tot;
-      for (k = 0; k < EVN.length; k++) { r -= w[k]; if (r <= 0) return EVN[k]; }
-      return EVN[0];
-    }
-    return {
-      get on() { return on; },
-      level: function () {
-        if (!N.analyser) return 0; var d = new Float32Array(N.analyser.fftSize); N.analyser.getFloatTimeDomainData(d);
-        var s = 0, pk = 0; for (var i = 0; i < d.length; i++) { s += d[i] * d[i]; pk = Math.max(pk, Math.abs(d[i])); } return { rms: Math.sqrt(s / d.length), peak: pk };
-      },
-      start: function (ci) {
-        if (!ctx && !build()) return false;
-        ctx.resume(); on = true; lastCi = -1; nextEv = 0; nextBab = 0;
-        N.master.gain.cancelScheduledValues(ctx.currentTime); N.master.gain.setTargetAtTime(2.1, ctx.currentTime, 1.4);
-        this.update(ci || 0, 0, 0, 0); nextEv = ctx.currentTime + 0.8; return true;
-      },
-      stop: function () {
-        if (!ctx) return; on = false; N.master.gain.cancelScheduledValues(ctx.currentTime);
-        N.master.gain.setTargetAtTime(0, ctx.currentTime, 0.4); var c = ctx; setTimeout(function () { if (!on) c.suspend(); }, 1600);
-      },
-      cue: function (n) { if (on && ctx && E[n]) E[n](ctx.currentTime + 0.05); },
-      pause: function () { if (ctx && on) ctx.suspend(); }, resume: function () { if (ctx && on) ctx.resume(); },
-      update: function (ci, G, vel, T) {
-        if (!on || !ctx) return;
-        if (ci !== lastCi) { lastCi = ci; setChapter(ci); }
-        var t = ctx.currentTime;
-        // when the picture breaks, the sound goes dull and flutters; the shutter fires
-        N.lp.frequency.setTargetAtTime(5200 * (1 - 0.72 * G) + Math.min(1800, vel * 0.5), t, 0.1);
-        N.master.gain.setTargetAtTime(2.1 * (1 - 0.25 * G * Math.abs(Math.sin(T * 17))), t, 0.04);
-        if (G > 0.3 && prevG <= 0.3 && t > lastShot + 2.5) { E.shutter(t + 0.02); lastShot = t; }
-        prevG = G;
-        if (t > nextEv) {
-          if (Math.random() < 0.88) { var e = pickEvent(ci); lastEv = e; E[e](t + 0.03); }
-          nextEv = t + Math.max(0.7, rnd(1.6, 4.6) - G * 1.2);
-        }
+
+    async function enterMovement(session, name) {
+      var request = session.musicRequest;
+      if (!cachedMovement || cachedMovement.name !== name) {
+        cachedMovement = { name: name, buffer: loadBuffer('guitar-' + name) };
       }
-    };
+      var cached = cachedMovement;
+      try {
+        var buffer = await cached.buffer;
+        if (playback !== session || session.musicRequest !== request) return;
+        var offset = musicProgress[name] || 0;
+        if (offset >= buffer.duration) return;
+        var at = ctx.currentTime + 0.025;
+        var source = ctx.createBufferSource(), envelope = ctx.createGain();
+        var voice = { source: source, envelope: envelope, end: at + buffer.duration - offset };
+        source.buffer = buffer;
+        source.connect(envelope);
+        envelope.gain.value = 0;
+        envelope.connect(session.musicMix.volume);
+        envelope.gain.setTargetAtTime(1, at, 0.20);
+        source.onended = function () {
+          envelope.disconnect();
+          if (session.voice !== voice) return;
+          session.voice = null;
+          musicProgress[name] = Infinity;
+        };
+        session.voice = voice;
+        source.start(at, offset);
+      } catch (error) {
+        if (cachedMovement === cached) cachedMovement = null;
+        console.warn('Could not play guitar movement:', name, error);
+      }
+    }
+
+    function leaveMovement(session, at, release) {
+      var voice = session.voice;
+      if (!voice) return;
+      session.voice = null;
+      var stopAt = Math.min(voice.end, at + release);
+      musicProgress[session.movement] = stopAt === voice.end
+        ? Infinity : voice.source.buffer.duration - (voice.end - stopAt);
+      voice.envelope.gain.cancelScheduledValues(at);
+      voice.envelope.gain.setTargetAtTime(0, at, release / 5);
+      voice.source.stop(stopAt);
+    }
+
+    function updateMovement(at) {
+      var beat = B[Math.round(position)];
+      var guitars = beat.img && beat.img[0] === '072';
+      var next = beat.t === 'end' ? null : guitars ? 'walls' : movements[beat.sec] || null;
+      if (playback.nextMovement !== next) {
+        playback.nextMovement = next;
+        playback.changeAt = at + 0.65;
+      }
+      // Brief passes across a boundary should not restart or interrupt a phrase.
+      if (playback.movement === next || at < playback.changeAt) return;
+      leaveMovement(playback, at, 0.75);
+      playback.movement = next;
+      playback.musicRequest++;
+      if (next && musicProgress[next] !== Infinity) enterMovement(playback, next);
+    }
+
+    async function start() {
+      var request = ++revision;
+      enabled = true;
+      try {
+        if (!ctx) {
+          var Audio = window.AudioContext || window.webkitAudioContext;
+          ctx = new Audio();
+          analyser = ctx.createAnalyser();
+          analyser.connect(ctx.destination);
+          meterData = new Float32Array(analyser.fftSize);
+        }
+
+        // Resume from the button gesture, before waiting for the audio files.
+        var results = await Promise.all([ctx.resume(), load()]);
+        if (request !== revision) return false;
+
+        var at = ctx.currentTime + 0.035;
+        if (origin === undefined) origin = at;
+        var gain = ctx.createGain();
+        gain.gain.value = 0;
+        gain.connect(analyser);
+
+        var musicVolume = ctx.createGain();
+        var musicTarget = mix(0);
+        musicVolume.gain.value = musicTarget;
+        musicVolume.connect(gain);
+        var layers = results[1].map(function (buffer, index) {
+          var source = ctx.createBufferSource();
+          var volume = ctx.createGain();
+          var target = mix(index + 1);
+          source.buffer = buffer;
+          source.loop = true;
+          volume.gain.value = target;
+          source.connect(volume);
+          volume.connect(gain);
+          source.start(at, (at - origin) % buffer.duration);
+          return { source: source, volume: volume, target: target };
+        });
+        gain.gain.setTargetAtTime(1, at, 0.22);
+        playback = { layers: layers, gain: gain, musicMix: { volume: musicVolume, target: musicTarget },
+          voice: null, movement: null, nextMovement: null, changeAt: at, musicRequest: 0 };
+        if (document.hidden) setVisibility();
+        return true;
+      } catch (error) {
+        if (request === revision) enabled = false;
+        throw error;
+      }
+    }
+
+    function stop() {
+      enabled = false;
+      revision++;
+      if (!playback) return;
+
+      var old = playback;
+      var now = ctx.currentTime;
+      var fade = old.gain.gain;
+      fade.cancelScheduledValues(now);
+      fade.setTargetAtTime(0, now, 0.045);
+      leaveMovement(old, now, 0.32);
+      old.layers[0].source.onended = function () { old.gain.disconnect(); };
+      old.layers.forEach(function (layer) { layer.source.stop(now + 0.32); });
+      playback = null;
+    }
+
+    function setVisibility() {
+      if (!ctx || !enabled) return;
+      var task = document.hidden ? ctx.suspend() : ctx.resume();
+      task.catch(function () {});
+    }
+
+    function setLevel(layer, target, at) {
+      if (Math.abs(target - layer.target) < 0.007 && (target !== 0 || layer.target === 0)) return;
+      layer.target = target;
+      layer.volume.gain.setTargetAtTime(target, at, 0.65);
+    }
+
+    function update(nextPosition) {
+      position = nextPosition;
+      if (!playback) return;
+      var at = ctx.currentTime;
+      updateMovement(at);
+      setLevel(playback.musicMix, mix(0), at);
+      playback.layers.forEach(function (layer, index) {
+        setLevel(layer, mix(index + 1), at);
+      });
+    }
+
+    function level() {
+      if (!analyser) return 0;
+      analyser.getFloatTimeDomainData(meterData);
+      var squares = 0, peak = 0;
+      for (var i = 0; i < meterData.length; i++) {
+        squares += meterData[i] * meterData[i];
+        peak = Math.max(peak, Math.abs(meterData[i]));
+      }
+      return { rms: Math.sqrt(squares / meterData.length), peak: peak };
+    }
+
+    return { get enabled() { return enabled; }, start: start, stop: stop,
+      setVisibility: setVisibility, update: update, level: level };
   })();
-  var sndBtn = document.getElementById('snd'), curCi = 0;
-  sndBtn.addEventListener('click', function () {
-    if (audio.on) { audio.stop(); sndBtn.setAttribute('aria-pressed', 'false'); sndBtn.textContent = 'Sound: off'; }
-    else if (audio.start(curCi)) { sndBtn.setAttribute('aria-pressed', 'true'); sndBtn.textContent = 'Sound: on'; }
-    else { sndBtn.textContent = 'Sound unavailable'; }
+
+  var sndBtn = document.getElementById('snd'), soundRequest = 0;
+  sndBtn.addEventListener('click', async function () {
+    var request = ++soundRequest;
+    if (audio.enabled) {
+      audio.stop();
+      sndBtn.setAttribute('aria-pressed', 'false');
+      sndBtn.textContent = 'Sound: off';
+      return;
+    }
+
+    sndBtn.setAttribute('aria-pressed', 'true');
+    sndBtn.textContent = 'Sound: loading';
+    try {
+      if (await audio.start() && request === soundRequest) sndBtn.textContent = 'Sound: on';
+    } catch (error) {
+      if (request === soundRequest) {
+        sndBtn.setAttribute('aria-pressed', 'false');
+        sndBtn.textContent = 'Sound unavailable';
+      }
+    }
   });
-  document.addEventListener('visibilitychange', function () { if (document.hidden) audio.pause(); else audio.resume(); });
+  document.addEventListener('visibilitychange', audio.setVisibility);
   window.dreamAudio = audio.level;
 
   // credits panel
@@ -781,7 +647,7 @@ html.credopen { overflow: hidden; }
   }
   window.dream = { burst: function () { triggerBurst(1); } };
 
-  var lastBest = 0, lastY = scrollY, lastT = performance.now(), vel = 0, curChap = '';
+  var lastY = scrollY, lastT = performance.now(), vel = 0, curChap = '';
   var hint = document.getElementById('hint'), chapname = document.getElementById('chapname');
   var dot = document.querySelector('#prog i'), prog = document.getElementById('prog'), grain = document.getElementById('grain');
 
@@ -916,8 +782,7 @@ html.credopen { overflow: hidden; }
       }
     }
     // chapter label
-    if (best !== lastBest) { var pg = B[lastBest].gs, ng = B[best].gs; if (pg !== undefined && ng !== undefined && ng < pg - 0.12 && !RM) audio.cue('colorIn'); lastBest = best; }
-    curCi = B[best].prof; audio.update(B[best].prof, G, vel, T);
+    audio.update(t);
     var cb = B[best], nm = '';
     for (var q = best; q >= 0; q--) { if (B[q].chap) { nm = B[q].chap; break; } }
     if (nm !== curChap) { curChap = nm; chapname.textContent = nm; }
