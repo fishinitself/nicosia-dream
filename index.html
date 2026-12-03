@@ -1,5 +1,9 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Όνειρο στη Λευκωσία</title>
-<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;1,400&family=IBM+Plex+Mono:wght@300;400&display=swap" rel="stylesheet">
@@ -25,7 +29,7 @@ body { overflow-x: hidden; font-family: var(--mono); -webkit-font-smoothing: ant
 
 #stage { position: fixed; inset: 0; overflow: hidden; background: var(--ink); }
 .beat { position: absolute; inset: 0; visibility: hidden; opacity: 0; will-change: opacity; }
-.ph { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; will-change: transform; }
+.ph { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--photo-position, 50% 50%); will-change: transform; }
 .ghost { mix-blend-mode: screen; opacity: 0; filter: hue-rotate(35deg) saturate(1.3); }
 .bgblur { filter: blur(46px) brightness(.45) saturate(1.2); transform: scale(1.25); }
 
@@ -44,7 +48,7 @@ body { overflow-x: hidden; font-family: var(--mono); -webkit-font-smoothing: ant
           mask-image: radial-gradient(circle farthest-corner at var(--mx) var(--my), #000 0, rgba(0,0,0,.65) calc(var(--mr) * .4), transparent var(--mr)); }
 .tri { position: absolute; inset: 0; overflow: hidden; }
 .tri .col { position: absolute; top: 0; bottom: 0; overflow: hidden; box-shadow: 1px 0 0 var(--ink); }
-.tri .col img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; will-change: transform; }
+.tri .col img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--panel-position, 50% 50%); will-change: transform; }
 
 /* text */
 .txt { position: absolute; max-width: min(44rem, calc(100% - var(--gutter-l) - var(--gutter-r))); will-change: transform; z-index: 5; }
@@ -52,12 +56,23 @@ body { overflow-x: hidden; font-family: var(--mono); -webkit-font-smoothing: ant
 .txt .el .w { display: inline-block; margin-right: .26em; will-change: transform; }
 .txt.q .el { font-size: clamp(24px, 3.5vw, 54px); line-height: 1.16; }
 .txt .src { margin: 1.1em 0 0; font-family: var(--display); font-size: clamp(15px, 1.5vw, 20px); letter-spacing: .1em; color: var(--dust); text-shadow: 0 1px 14px rgba(0,0,0,.9); }
-.txt .tr { margin: 1.2em 0 0; font-size: clamp(11px, 1.05vw, 14px); letter-spacing: .14em; text-transform: uppercase; color: var(--bone); text-shadow: 0 0 6px rgba(0,0,0,.95), 0 1px 18px rgba(0,0,0,.95), 0 0 40px rgba(0,0,0,.7); }
+.txt.q .src { color: var(--bone); }
+.txt.scrim::before {
+  content: "";
+  position: absolute;
+  inset: -.5rem -.375rem;
+  z-index: -1;
+  background: rgba(11,10,12,.7);
+  filter: blur(7px);
+  pointer-events: none;
+}
+.txt .tr { white-space: pre-line; margin: 1.2em 0 0; font-size: clamp(11px, 1.05vw, 14px); letter-spacing: .14em; text-transform: uppercase; color: var(--bone); text-shadow: 0 0 6px rgba(0,0,0,.95), 0 1px 18px rgba(0,0,0,.95), 0 0 40px rgba(0,0,0,.7); }
 .p-tl { top: 14vh; left: var(--gutter-l); }
 .p-bl { bottom: 12vh; left: var(--gutter-l); }
 .p-br { bottom: 12vh; right: var(--gutter-r); text-align: right; }
 .p-tr { top: 14vh; right: var(--gutter-r); text-align: right; }
 .p-c  { top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; }
+.p-tl-high { top: max(44px, 6vh); }
 
 /* chapter + intro + end */
 .chap { background: var(--ink); }
@@ -72,9 +87,10 @@ body { overflow-x: hidden; font-family: var(--mono); -webkit-font-smoothing: ant
 #chapname { font-family: var(--display); font-size: 15px; letter-spacing: .12em; text-transform: none; min-width: 0; transition: opacity .8s; }
 #credlink { position: fixed; z-index: 30; left: var(--gutter-l); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); font-size: 9px; letter-spacing: .18em; text-transform: uppercase; color: var(--dust); text-decoration: none; opacity: .6; padding: 6px 0; }
 #credlink:hover, #credlink:focus-visible { opacity: 1; color: var(--bone); outline: none; text-decoration: underline; text-underline-offset: 4px; }
-#credits { position: fixed; inset: 0; z-index: 60; overflow-y: auto; background: rgba(11,10,12,.97); padding: calc(28px + env(safe-area-inset-top, 0px)) var(--gutter-r) calc(40px + env(safe-area-inset-bottom, 0px)) var(--gutter-l); }
+#credits { position: fixed; inset: 0; width: auto; height: auto; max-width: none; max-height: none; margin: 0; border: 0; overflow-y: auto; overscroll-behavior: contain; background: rgba(11,10,12,.97); padding: calc(28px + env(safe-area-inset-top, 0px)) var(--gutter-r) calc(40px + env(safe-area-inset-bottom, 0px)) var(--gutter-l); }
+#credits::backdrop { background: transparent; }
 #credits .cwrap { max-width: 38rem; margin: 0 auto; font-family: var(--display); font-size: 18px; line-height: 1.5; color: var(--bone); }
-#credits h2 { font-style: italic; font-weight: 400; font-size: clamp(40px, 7vw, 64px); line-height: 1; margin: 1.2em 0 .3em; }
+#credits h2 { font-style: italic; font-weight: 400; font-size: clamp(40px, 7vw, 64px); line-height: 1; margin: .25em 0 .3em; }
 #credits h3 { font-family: var(--mono); font-weight: 400; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--dust); margin: 2.4em 0 .8em; }
 #credits p { margin: 0 0 .9em; }
 #credits .lead { color: var(--dust); font-style: italic; }
@@ -83,11 +99,20 @@ body { overflow-x: hidden; font-family: var(--mono); -webkit-font-smoothing: ant
 #credits li { color: var(--dust); }
 #credits a { color: var(--bone); text-underline-offset: 4px; }
 #credits button { font: inherit; font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--bone); background: none; border: 1px solid rgba(238,228,211,.35); padding: 8px 12px; cursor: pointer; }
-#credits button:hover, #credits button:focus-visible { border-color: var(--bone); outline: none; }
+#credits button:hover { border-color: var(--bone); }
+#credits button:focus-visible, #credits a:focus-visible { outline: 2px solid var(--bone); outline-offset: 3px; }
 #credits .mail { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 #credits .mail a { font-family: var(--mono); font-size: 14px; letter-spacing: .04em; overflow-wrap: anywhere; }
-#credclose { position: absolute; top: 0; right: 0; }
-#credits .cwrap { position: relative; }
+#credits { scroll-padding-top: calc(60px + env(safe-area-inset-top, 0px)); }
+#credits .close-bar {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 1;
+  display: flex;
+  justify-content: flex-end;
+  padding: .375rem 0;
+  background: #0b0a0c;
+}
 html.credopen { overflow: hidden; }
 #snd { font: inherit; letter-spacing: inherit; text-transform: inherit; background: none; color: var(--dust); border: 1px solid rgba(238,228,211,.28); padding: 6px 10px; cursor: pointer; pointer-events: auto; flex: none; }
 #snd:hover, #snd:focus-visible { color: var(--bone); border-color: var(--bone); outline: none; }
@@ -100,43 +125,94 @@ html.credopen { overflow: hidden; }
 
 @media (max-width: 640px) {
   .p-tr, .p-br { text-align: left; right: auto; left: var(--gutter-l); }
+  .p-narrow-bl { top: auto; bottom: 12vh; }
   #prog { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { #hint { animation: none; } }
+/* Keep both subjects in the picture when a portrait screen would crop them out. */
+.fit-narrow .fit-background { display: none; }
+@media (max-width: 640px) and (orientation: portrait) {
+  .ph { object-position: var(--portrait-photo-position, var(--photo-position, 50% 50%)); }
+  .tri.rows-narrow {
+    display: grid;
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+  }
+  .tri.rows-narrow .col {
+    position: relative;
+    inset: auto !important;
+    width: auto !important;
+    box-shadow: inset 0 -1px var(--ink);
+  }
+  .tri.rows-narrow .col img {
+    object-position: 50% 50%;
+    transform: none !important;
+  }
+  .beat.fit-narrow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: 1.25rem;
+    padding: 48px var(--gutter-r) 48px var(--gutter-l);
+  }
+  .fit-narrow .fit-background { display: block; }
+  .fit-narrow .fit-photo {
+    position: relative;
+    inset: auto;
+    height: auto;
+    max-height: 58vh;
+    object-fit: contain;
+    transform: none !important;
+  }
+  .fit-narrow .ghost { display: none; }
+  .fit-narrow .txt {
+    position: relative;
+    inset: auto;
+    max-width: 100%;
+    text-align: center;
+    transform: none !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #hint { animation: none; transition: none; }
+  #chapname { transition: none; }
+}
 </style>
+</head>
+<body>
 
 <div id="stage" aria-live="off"></div>
 <div id="vig"></div>
 <div id="grain"></div>
 <div id="hud">
   <div id="chapname"></div>
-  <button type="button" id="snd" aria-pressed="false">Sound: off</button>
+  <button type="button" id="snd" lang="en" aria-pressed="false">Sound: off</button>
 </div>
 <div id="prog"><i></i></div>
-<a id="credlink" href="#credits">Credits</a>
+<a id="credlink" href="#credits" lang="en" aria-haspopup="dialog">Credits</a>
 <div id="hint">κύλισε</div>
 <div id="spacer"></div>
-<section id="credits" role="dialog" aria-modal="true" aria-labelledby="cred-h" hidden>
+<dialog id="credits" lang="en" aria-labelledby="cred-h">
   <div class="cwrap">
-    <button type="button" id="credclose" aria-label="Close credits">Close</button>
+    <div class="close-bar"><button type="button" id="credclose" aria-label="Close credits" autofocus>Close</button></div>
     <h2 id="cred-h">Credits</h2>
-    <p class="lead">Όνειρο στη Λευκωσία · A dream in Nicosia. A photo-tale about Nicosia, Cyprus.</p>
+    <p class="lead"><span lang="el">Όνειρο στη Λευκωσία</span> · A dream in Nicosia. A photo-tale about Nicosia, Cyprus.</p>
 
     <h3>Photographs and site</h3>
     <p>All photographs and the design of this site are by <strong>Mikhail Ershov</strong>.<br>© Mikhail Ershov. All rights reserved. Please ask before using or reproducing any image.</p>
     <p class="mail"><a href="mailto:mikhail.ershov@gmail.com" id="mailaddr">mikhail.ershov@gmail.com</a></p>
 
+    <p>Sculpture in “Faces”: <cite lang="el">ΚΥΤΤΑΡΑ / Μετάλλαξη – Σκηνή Α</cite> by Theodoulos Gregoriou (<a href="https://www.thoc.org.cy/downloads/3663_maska6salonia.pdf#page=21">Cyprus Theatre Organisation</a>).</p>
+
     <h3>Texts</h3>
     <ul>
-      <li><span class="a">Ὅμηρος · Homer</span> <i>Iliad</i> 6.146 (generations of leaves); <i>Odyssey</i> 2.1 (“rosy-fingered Dawn”), 7.114 and 7.117–118 (the orchard of Alcinous), 11.12 (the sun set and all the streets grew dark), 11.206–207 (a shadow, a dream).</li>
-      <li><span class="a">Ὁμηρικοὶ ὕμνοι · Homeric Hymns</span> Hymn 6 to Aphrodite, line 2 (Cyprus).</li>
-      <li><span class="a">Ἡράκλειτος · Heraclitus</span> the waking and the sleeping (B89, as quoted by Plutarch, <i>De superstitione</i> 166c); the rivers (B49a).</li>
-      <li><span class="a">Πίνδαρος · Pindar</span> <i>Pythian</i> 8, lines 95–96 (“the dream of a shadow”); <i>Olympian</i> 1, line 1 (“water is best”).</li>
-      <li><span class="a">Σαπφώ · Sappho</span> fragment 104a, first line (Hesperus); fragment 168B (the moon and the Pleiades).</li>
-      <li><span class="a">Ἀλκμάν · Alcman</span> fragment 89 (Page), the sleeping mountains.</li>
-      <li><span class="a">Σιμωνίδης · Simonides</span> “painting is silent poetry”, as quoted by Plutarch.</li>
-      <li><span class="a">Θουκυδίδης · Thucydides</span> 7.77: “men make the city, not walls or ships empty of men”.</li>
-      <li><span class="a">Κωνσταντίνος Π. Καβάφης · C. P. Cavafy</span> “Η πόλις” (The City) and “Τείχη” (Walls).</li>
+      <li><span class="a">Ὅμηρος · Homer</span> <i>Iliad</i> <a href="https://atlas.perseus.tufts.edu/nodes/urn%3Acts%3AgreekLit%3Atlg0012.tlg001.perseus-grc2%3A6.146/">6.146 (A. T. Murray)</a> (generations of leaves); <i>Odyssey</i> <a href="https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0012.tlg002.perseus-grc2:2.1/">2.1 (A. T. Murray)</a> (“rosy-fingered Dawn”), <a href="https://folio.furman.edu/dramaturg/Homer/Odyssey/pages/chunk_114.html">7.114 and 7.117–118 (Furman Classics)</a> (the orchard of Alcinous, excerpts), <a href="https://folio2.furman.edu/dramaturg/Homer/Odyssey/pages/chunk_183.html">11.12 (Furman Classics)</a> (the streets fall into shadow), <a href="https://folio.furman.edu/dramaturg/Odyssey/pages/chunk_190.html">11.207–208 (Furman Classics)</a> (Odysseus and his mother’s shade, excerpt).</li>
+      <li><span class="a">Ἡράκλειτος · Heraclitus</span> The waking and the sleeping (DK 22 B89, as reported by Plutarch, <a href="https://eulogikon.org/works/plutarch-chaeronea-superstition-okg-dl"><i>De superstitione</i> 166C</a>). The river passage is attributed to Heraclitus of Ephesus. Preserved by Heraclitus the Allegorist, <a href="https://eulogikon.org/works/heraclitus-ephesus-allegories-homeric-bko-aa"><i>Homeric Allegories</i> 24</a> (DK 22 B49a, excerpt). Authenticity disputed.</li>
+      <li><span class="a">Πίνδαρος · Pindar</span> <i>Pythian</i> <a href="https://www.greek-language.gr/digitalResources/ancient_greek/library/browse.html?page=39&amp;text_id=4">8.95–96</a> (“a shadow’s dream”); <i>Olympian</i> <a href="https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0033.tlg001.perseus-grc2:1/">1.1 (ed. J. E. Sandys)</a> (“water is best”).</li>
+      <li><span class="a">Σαπφώ · Sappho</span> <a href="https://www2.classics.unibo.it/Didattica/Programs/20162017/Neri/Saffo.pdf#page=1">fragment 104a.1 (ed. E.-M. Voigt)</a> (Hesperus).</li>
+      <li><span class="a">Αποδίδεται στη Σαπφώ · Attributed to Sappho</span> <a href="https://www2.classics.unibo.it/Didattica/Programs/20192020/FLG2020/Saffo.pdf#page=98">Fragment 168B, lines 1–4 (Voigt numbering, Greek text in Neri’s edition)</a>, also catalogued as anonymous (PMG 976, ed. D. L. Page). Hephaestion quotes the verses without naming an author in <i>Enchiridion</i> 11.5 (ed. M. Consbruch, p. 37). The attribution to Sappho appears in Arsenius of Monemvasia and is disputed.</li>
+      <li><span class="a">Ἀλκμάν · Alcman</span> <a href="https://www.glossa.edu.gr/digitalResources/ancient_greek/anthology/literature/browse.html?text_id=72"><i>Poetae Melici Graeci</i> 89.1 (ed. D. L. Page)</a> (the sleeping mountains). Quoted in Apollonius Sophista’s <a href="https://www2.classics.unibo.it/Didattica/Programs/20222023/Collegio/Davies.pdf#page=113"><i>Homeric Lexicon</i>, s.v. <span lang="grc">κνώδαλον</span></a>.</li>
+      <li><span class="a">Σιμωνίδης · Simonides</span> On painting and poetry, as reported by Plutarch, <i>De gloria Atheniensium</i> §3, <a href="https://penelope.uchicago.edu/Thayer/H/Roman/Texts/Plutarch/Moralia/De_Gloria_Atheniensium%2A.html"><i>Moralia</i> 346F (ed. F. C. Babbitt)</a>.</li>
+      <li><span class="a">Θουκυδίδης · Thucydides</span> 7.77.7, Nicias’s speech (<a href="https://www.wilbourhall.org/pdfs/thucydides/marchant/thucydidesbook7e00thuc.pdf#page=149">ed. E. C. Marchant</a>).</li>
+      <li><span class="a">Κωνσταντίνος Π. Καβάφης · C. P. Cavafy</span> <a href="https://www.greek-language.gr/digitalResources/literature/tools/concordance/browse.html?cnd_id=9&amp;text_id=650">“Η πόλις” (The City), line 9 and the opening of line 10</a> (Centre for the Greek Language); <a href="https://cavafy.onassis.org/el/object/my-walls/">“Τείχη” (Walls), lines 1–2</a> (early bilingual pamphlet, Onassis Cavafy Archive, Greek quotation with modern accentuation).</li>
     </ul>
     <p>These authors are in the public domain. The English lines are free translations made for this site. The other short Greek lines were written for this project.</p>
 
@@ -146,17 +222,21 @@ html.credopen { overflow: hidden; }
     <h3>Notes</h3>
     <p>The site sets no cookies and has no analytics. Its only outside request is for the fonts above.</p>
   </div>
-</section>
+</dialog>
 
 <script>
 (function () {
-  var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 
   // ---- content ---------------------------------------------------------------
-  var SECS = [{"prof": 15, "dir": "prologue", "items": [{"t": "full", "img": ["001"], "dim": 0.75, "cls": "title", "pos": "p-bl", "chap": "Όνειρο στη Λευκωσία", "el": "Όνειρο στη Λευκωσία", "en": "A dream in Nicosia"}, {"t": "full", "img": ["170"], "pos": "p-tl", "cls": "q", "dim": 0.72, "el": "ἣ πάσης Κύπρου κρήδεμνα λέλογχεν.", "src": "Ὁμηρικὸς ὕμνος Στ΄ · Εἰς Ἀφροδίτην", "en": "Whose lot is the walled cities of all Cyprus."}, {"t": "full", "img": ["198"], "pos": "p-tl", "cls": "q", "dim": 0.8, "el": "τοῖς ἐγρηγορόσιν ἕνα καὶ κοινὸν κόσμον εἶναι, τῶν δὲ κοιμωμένων ἕκαστον εἰς ἴδιον ἀναστρέφεσθαι.", "src": "Ἡράκλειτος", "en": "The waking share one common world; each sleeper turns away into a private one."}]}, {"prof": 16, "dir": "midday", "items": [{"t": "chap", "bg": "002", "word": "Μεσημέρι", "en": "Midday", "chap": "Μεσημέρι"}, {"t": "mix", "img": ["128", "002"], "bm": "screen", "pos": "p-br", "el": "Στα τζάμια, ο ουρανός φαίνεται λίγο πιο κοντά.", "en": "In the windows, the sky seems a little closer."}, {"t": "full", "img": ["003"], "dim": 0.85, "pos": "p-tl", "cls": "q", "el": "Καινούριους τόπους δεν θά βρεις, δεν θάβρεις άλλες θάλασσες. Η πόλις θα σε ακολουθεί.", "src": "Κ. Π. Καβάφης · Η πόλις", "en": "You will find no new lands, you will find no other seas. The city will follow you."}, {"t": "slices", "img": ["066"], "pos": "p-bl", "el": "Το μεσημέρι, οι δρόμοι αδειάζουν για λίγο.", "en": "At midday, the streets empty for a while."}, {"t": "full", "img": ["040"], "pos": "p-br", "el": "Το φανάρι αλλάζει. Ο δρόμος μένει άδειος.", "en": "The light changes. The road stays empty."}, {"t": "full", "img": ["041"]}, {"t": "full", "img": ["057"], "pos": "p-bl", "el": "Οι σκιές φτάνουν ως την απέναντι πλευρά.", "en": "The shadows reach the other side of the street."}, {"t": "full", "img": ["083"], "dim": 0.95, "pos": "p-tr", "el": "Κανείς δεν φαίνεται να βιάζεται.", "en": "No one seems to be in a hurry."}, {"t": "mix", "img": ["081", "082"], "bm": "multiply", "mop": 0.92, "mrb": 120, "dim": 1.5, "pos": "p-bl", "el": "Τα κτίρια μένουν ακίνητα μέσα στο δυνατό φως.", "en": "The buildings stand still in the hard light."}, {"t": "full", "img": ["230"], "op": "100% 50%", "nz": 1}, {"t": "full", "img": ["143"]}, {"t": "full", "img": ["071"], "op": "50% 100%", "nz": 1, "pos": "p-bl", "el": "Στις δώδεκα, η σκιά έχει σχεδόν χαθεί.", "en": "At noon, the shadow has almost disappeared."}]}, {"prof": 6, "dir": "gardens", "items": [{"t": "chap", "bg": "130", "word": "Δέντρα", "en": "Trees", "chap": "Δέντρα"}, {"t": "full", "img": ["130"], "gs": 1, "pos": "p-bl", "cls": "q", "el": "οἵη περ φύλλων γενεή, τοίη δὲ καὶ ἀνδρῶν.", "src": "Ὅμηρος · Ἰλιάς Ζ΄", "en": "As is the generation of leaves, so is that of men."}, {"t": "tri", "img": ["239", "136", "135"], "gs": 1}, {"t": "full", "img": ["131"], "gs": 0.9, "pos": "p-tr", "el": "Στην πόλη, κάθε εποχή αφήνει διαφορετικό χρώμα στα δέντρα.", "en": "In the city, each season leaves a different colour on the trees."}, {"t": "mix", "img": ["141", "142"], "bm": "screen", "gs": 0.75}, {"t": "full", "img": ["174"], "gs": 0.55, "pos": "p-bl", "cls": "q", "el": "ἔνθα δὲ δένδρεα μακρὰ πεφύκασι τηλεθόωντα.", "src": "Ὅμηρος · Ὀδύσσεια Η΄", "en": "There tall trees grow, in full leaf."}, {"t": "mix", "img": ["181", "174"], "bm": "screen", "gs": 0.4, "pos": "p-br", "el": "Τα ανθισμένα δέντρα μυρίζουν πριν τα προσέξεις.", "en": "You smell the flowering trees before you notice them."}, {"t": "full", "img": ["177"], "gs": 0.22, "pos": "p-br", "el": "Ακόμη και τον χειμώνα, οι αυλές γεμίζουν άνθη.", "en": "Even in winter, the courtyards fill with blossoms."}, {"t": "mix", "img": ["184", "177"], "bm": "lighten", "gs": 0.12}, {"t": "full", "img": ["175"], "gs": 0.05}, {"t": "tri", "img": ["186", "187", "188"], "gs": 0}, {"t": "full", "img": ["199"], "gs": 0, "pos": "p-bl", "cls": "q", "el": "τάων οὔ ποτε καρπὸς ἀπόλλυται οὐδ’ ἀπολείπει χείματος οὐδὲ θέρευς.", "src": "Ὅμηρος · Ὀδύσσεια Η΄", "en": "Their fruit never perishes, nor fails, in winter or in summer."}, {"t": "full", "img": ["189"], "gs": 0, "pos": "p-bl", "el": "Η μιμόζα ξεχωρίζει ακόμη κι από απέναντι.", "en": "You can spot the mimosa from across the street."}, {"t": "mix", "img": ["190", "196"], "bm": "screen", "gs": 0}, {"t": "full", "img": ["204"], "gs": 0}, {"t": "mix", "img": ["202", "201"], "bm": "lighten", "gs": 0}, {"t": "slices", "img": ["183"], "gs": 0}, {"t": "full", "img": ["197"], "gs": 0}, {"t": "full", "img": ["182"], "gs": 0}]}, {"prof": 8, "dir": "market", "items": [{"t": "chap", "bg": "219", "word": "Αγορά", "en": "Market", "chap": "Αγορά"}, {"t": "full", "img": ["150"], "pos": "p-bl", "el": "Το πρωί, στην αγορά ακούγονται τιμές, χαιρετισμοί και παζάρια.", "en": "In the morning market, you hear prices, greetings and bargaining."}, {"t": "full", "img": ["219"]}, {"t": "full", "img": ["151"], "op": "50% 0%", "nz": 1}, {"t": "tri", "img": ["152", "153", "222"], "pos": "p-br", "el": "Κρεμμύδια: ένα ευρώ και πενήντα το κιλό.", "en": "Onions: one euro fifty a kilo."}, {"t": "full", "img": ["220"], "pos": "p-bl", "el": "Ένα καλάθι σαλιγκάρια στον πάγκο, δίπλα στις ντομάτες.", "en": "A basket of snails on the stall, next to the tomatoes."}, {"t": "full", "img": ["221"], "pos": "p-bl", "el": "Τα λουλούδια πωλούνται με το κιλό.", "en": "Flowers are sold by the kilo."}, {"t": "mix", "img": ["026", "100"], "bm": "overlay", "mop": 0.55, "pos": "p-tl", "el": "Στα τραπέζια, οι κουβέντες μπλέκονται με τον θόρυβο του δρόμου.", "en": "At the tables, conversations mingle with the noise of the street."}, {"t": "mix", "img": ["027", "112"], "bm": "overlay", "mop": 0.55, "pos": "p-tl"}, {"t": "full", "img": ["043"], "pos": "p-br", "el": "Τα ποδήλατα μένουν δεμένα έξω από τα μαγαζιά.", "en": "Bicycles stay locked outside the shops."}, {"t": "mix", "img": ["072", "076"], "bm": "screen", "pos": "p-bl", "el": "Το βράδυ, η μουσική φέρνει ξανά κόσμο στην πλατεία.", "en": "In the evening, music brings people back to the square."}]}, {"prof": 9, "dir": "walls", "items": [{"t": "chap", "bg": "147", "word": "Τείχη", "en": "Walls", "chap": "Τείχη"}, {"t": "full", "img": ["147"], "pos": "p-bl", "el": "Το παλιό τείχος είναι τώρα γεμάτο γκράφιτι.", "en": "The old wall is now covered in graffiti."}, {"t": "full", "img": ["148"]}, {"t": "tri", "img": ["054", "029", "137"], "tpos": [null, "63% 50%", "72% 50%"], "tdrift": [1, 0, 1], "tscale": [1.22, 1.04, 1.22], "pos": "p-br", "el": "Κάποιος ζωγράφισε ένα μάτι στον τοίχο. Τώρα κοιτάζει τον δρόμο.", "en": "Someone painted an eye on the wall. Now it looks out at the street."}, {"t": "full", "img": ["038"], "pos": "p-bl", "el": "Η πινακίδα απαγορεύει τη στάθμευση. Ο δρόμος δεν έχει πολύ χώρο.", "en": "The sign says no parking. The street leaves little room anyway."}, {"t": "full", "img": ["238"], "pan": 1.22}, {"t": "mix", "img": ["013", "009"], "bm": "normal", "mop": 0.96, "dim": 1.7, "xf": 1}, {"t": "full", "img": ["185"], "pos": "p-tl", "op": "100% 50%", "nz": 1, "cls": "q", "el": "Χωρίς περίσκεψιν, χωρίς λύπην, χωρίς αιδώ μεγάλα κ’ υψηλά τριγύρω μου έκτισαν τείχη.", "src": "Κ. Π. Καβάφης · Τείχη", "en": "Without thought, without pity, without shame, they built great high walls around me."}, {"t": "mix", "img": ["045", "044"], "bm": "overlay"}, {"t": "full", "img": ["000"], "pos": "p-bl", "cls": "q", "el": "ἄνδρες γὰρ πόλις, καὶ οὐ τείχη οὐδὲ νῆες ἀνδρῶν κεναί.", "src": "Θουκυδίδης · Ζ΄ 77", "en": "For men are the city, and not walls, nor ships empty of men."}]}, {"prof": 10, "dir": "shadows", "items": [{"t": "chap", "bg": "058", "word": "Σκιές", "en": "Shadows", "chap": "Σκιές"}, {"t": "full", "img": ["005"], "pos": "p-br", "el": "Το φως μένει αναμμένο, παρόλο που έξω έχει σκοτεινιάσει.", "en": "The light stays on, though it is already dark outside."}, {"t": "full", "img": ["058"]}, {"t": "full", "img": ["079"], "pos": "p-tl", "el": "Τα κλαδιά σχηματίζουν σκιές πάνω στον τοίχο.", "en": "Branches cast shadows across the wall."}, {"t": "full", "img": ["213"], "pos": "p-bl", "cls": "q", "el": "τρὶς δέ μοι ἐκ χειρῶν σκιῇ εἴκελον ἢ καὶ ὀνείρῳ ἔπτατ’.", "src": "Ὅμηρος · Ὀδύσσεια Λ΄", "en": "Three times she flew from my hands, like a shadow or a dream."}, {"t": "full", "img": ["010"], "op": "0% 0%", "nz": 1}, {"t": "mix", "img": ["062", "063"], "bm": "overlay"}, {"t": "full", "img": ["235"]}, {"t": "full", "img": ["215"], "op": "40% 100%", "nz": 1, "pos": "p-tl", "el": "Ο δρόμος έχει σχεδόν αδειάσει. Ένας άνθρωπος συνεχίζει να περπατά.", "en": "The street is almost empty. One person keeps walking."}, {"t": "full", "img": ["053"]}, {"t": "full", "img": ["231"], "op": "0% 0%", "nz": 1}, {"t": "full", "img": ["236"]}, {"t": "full", "img": ["218"], "pos": "p-bl", "cls": "q", "el": "σκιᾶς ὄναρ ἄνθρωπος.", "src": "Πίνδαρος · Πυθιόνικοι Η΄", "en": "Man is the dream of a shadow."}]}, {"prof": 7, "dir": "figures", "items": [{"t": "chap", "bg": "171", "word": "Πρόσωπα", "en": "Faces", "chap": "Πρόσωπα"}, {"t": "full", "img": ["171"], "pos": "p-br", "el": "Τα μανεκέν κοιτούν τον δρόμο όλη μέρα.", "en": "The mannequins watch the street all day."}, {"t": "full", "img": ["180"]}, {"t": "full", "img": ["056"], "op": "50% 0%", "nz": 1}, {"t": "mix", "img": ["095", "216"], "bm": "screen"}, {"t": "full", "img": ["234"], "pos": "p-tl", "el": "Για μια στιγμή, η βιτρίνα κρατά και τον δρόμο και όποιον περνά.", "en": "For a moment, the shop window holds both the street and the people passing by."}, {"t": "full", "img": ["193"], "pos": "p-bl", "cls": "q", "el": "τὴν ζωγραφίαν ποίησιν σιωπῶσαν.", "src": "Σιμωνίδης · στον Πλούταρχο", "en": "Painting is silent poetry."}, {"t": "mix", "img": ["193", "205"], "bm": "screen"}, {"t": "full", "img": ["237"], "pan": 1.2}, {"t": "full", "img": ["215"], "op": "40% 100%", "nz": 1}, {"t": "full", "img": ["022"], "pos": "p-bl", "el": "Μια γάτα κι ένας σκύλος συναντιούνται κάτω από το φως.", "en": "A cat and a dog meet beneath the streetlight."}, {"t": "full", "img": ["207"], "pos": "p-tr", "el": "Η γάτα έχει βρει το πιο ήσυχο σημείο του δρόμου.", "en": "The cat has found the quietest spot on the street."}, {"t": "full", "img": ["161"]}]}, {"prof": 11, "dir": "waters", "items": [{"t": "chap", "bg": "134", "word": "Ύδατα", "en": "Waters", "chap": "Ύδατα"}, {"t": "full", "img": ["129"], "pos": "p-c", "cls": "q", "el": "ἄριστον μὲν ὕδωρ.", "src": "Πίνδαρος · Ὀλυμπιόνικοι Α΄", "en": "Water is best."}, {"t": "full", "img": ["178"]}, {"t": "full", "img": ["134"]}, {"t": "full", "img": ["133"]}, {"t": "full", "img": ["194"], "pos": "p-bl", "el": "Η υγρασία στο τζάμι θολώνει τον κήπο.", "en": "Moisture on the glass blurs the garden."}, {"t": "full", "img": ["122"]}, {"t": "mix", "img": ["085", "086"], "bm": "screen", "pos": "p-br", "el": "Στη βιτρίνα καθρεφτίζονται τα σύννεφα και τα μανεκέν.", "en": "Clouds and mannequins are reflected in the shop window."}, {"t": "full", "img": ["067"]}, {"t": "full", "img": ["163"], "pos": "p-bl", "cls": "q", "el": "ποταμοῖς τοῖς αὐτοῖς ἐμβαίνομέν τε καὶ οὐκ ἐμβαίνομεν.", "src": "Ἡράκλειτος", "en": "We step and do not step into the same rivers."}, {"t": "full", "img": ["191"], "op": "100% 100%", "nz": 1, "pos": "p-tl", "el": "Το χώμα είναι ακόμη σκούρο από το νερό.", "en": "The soil is still dark with water."}]}, {"prof": 12, "dir": "dusk", "items": [{"t": "chap", "bg": "179", "word": "Δύση", "en": "Dusk", "chap": "Δύση"}, {"t": "full", "img": ["179"], "pos": "p-tr", "el": "Ο ήλιος χάνεται πίσω από τα βουνά.", "en": "The sun disappears behind the mountains."}, {"t": "full", "img": ["210"], "op": "50% 0%", "nz": 1}, {"t": "full", "img": ["233"]}, {"t": "full", "img": ["109"]}, {"t": "mix", "img": ["092", "093"], "bm": "screen", "pos": "p-bl", "el": "Στα διαμερίσματα ανάβουν τα φώτα, ένα ένα.", "en": "In the apartments, the lights come on one by one."}, {"t": "full", "img": ["033"], "pos": "p-bl", "cls": "q", "el": "Ἔσπερε, πάντα φέρων ὅσα φαίνολις ἐσκέδασ’ Αὔως.", "src": "Σαπφώ", "en": "Evening star, you bring back all that bright Dawn scattered."}, {"t": "full", "img": ["064"]}, {"t": "full", "img": ["168"], "pos": "p-tl", "cls": "q", "el": "δύσετό τ’ ἠέλιος σκιόωντό τε πᾶσαι ἀγυιαί.", "src": "Ὅμηρος · Ὀδύσσεια Λ΄", "en": "The sun set, and all the streets grew dark with shadow."}, {"t": "full", "img": ["004"], "pos": "p-bl", "cls": "q", "el": "εὕδουσι δ’ ὀρέων κορυφαί τε καὶ φάραγγες.", "src": "Ἀλκμάν", "en": "The mountain peaks and the ravines are asleep."}, {"t": "full", "img": ["195"]}, {"t": "full", "img": ["217"]}]}, {"prof": 13, "dir": "night", "items": [{"t": "chap", "bg": "214", "word": "Νύχτα", "en": "Night", "chap": "Νύχτα"}, {"t": "full", "img": ["214"], "pos": "p-tr", "el": "Μερικά παράθυρα μένουν αναμμένα πολύ μετά τα μεσάνυχτα.", "en": "A few windows stay lit long after midnight."}, {"t": "full", "img": ["006"], "pos": "p-tl", "el": "Στον σχεδόν άδειο δρόμο, το πρατήριο μένει ανοιχτό.", "en": "On the nearly empty road, the petrol station stays open."}, {"t": "mix", "img": ["124", "008"], "bm": "lighten"}, {"t": "full", "img": ["125"], "pos": "p-bl", "el": "Οι γάτες βγαίνουν όταν οι δρόμοι ησυχάζουν.", "en": "The cats come out when the streets grow quiet."}, {"t": "full", "img": ["232"], "pos": "p-bl", "el": "Στο φωτισμένο τζάμι της πόρτας διακρίνεται το περίγραμμα μιας γάτας.", "en": "In the lit glass of the door, the outline of a cat can be seen."}, {"t": "full", "img": ["212"], "pos": "p-tr", "op": "50% 100%", "nz": 1, "el": "Σχεδόν όλα τα παράθυρα έχουν σβήσει. Ένα μένει φωτισμένο.", "en": "Almost every window is dark. One is still lit."}, {"t": "full", "img": ["156"], "pos": "p-tl", "cls": "q", "el": "δέδυκε μὲν ἀ σελάννα καὶ Πληΐαδες, μέσαι δὲ νύκτες, παρὰ δ’ ἔρχετ’ ὥρα, ἐγὼ δὲ μόνα κατεύδω.", "src": "Σαπφώ", "en": "The moon has set, and the Pleiades; it is the middle of the night, time goes by, and I sleep alone."}, {"t": "full", "img": ["211"], "pos": "p-br", "el": "Τα τραπέζια είναι ακόμη στημένα, αλλά οι πελάτες έχουν φύγει.", "en": "The tables are still set, but the customers have gone."}, {"t": "full", "img": ["069"], "pos": "p-bl", "el": "Η βουκαμβίλια ανθίζει ακόμη κάτω από τον φανοστάτη.", "en": "The bougainvillea is still flowering beneath the streetlight."}, {"t": "full", "img": ["031"], "pos": "p-tl", "op": "0% 50%", "nz": 1, "el": "Στο διπλανό στενό, τα φώτα δείχνουν πως κάτι συμβαίνει.", "en": "In the next street, the lights suggest something is going on."}, {"t": "full", "img": ["160"], "pos": "p-br", "el": "Η μουσική συνεχίζεται και ο κόσμος μένει στην πλατεία.", "en": "The music goes on, and people stay in the square."}, {"t": "full", "img": ["162"]}]}, {"prof": 14, "dir": "dawn", "items": [{"t": "chap", "bg": "105", "word": "Ξημέρωμα", "en": "Dawn", "chap": "Ξημέρωμα"}, {"t": "full", "img": ["105"], "pos": "p-bl", "el": "Ο ήλιος ανεβαίνει πάνω από τα αυτοκίνητα και τις πολυκατοικίες.", "en": "The sun rises above the cars and apartment blocks."}, {"t": "full", "img": ["102"]}, {"t": "full", "img": ["052"], "pos": "p-bl", "cls": "q", "el": "ἦμος δ’ ἠριγένεια φάνη ῥοδοδάκτυλος Ἠώς.", "src": "Ὅμηρος · Ὀδύσσεια Β΄", "en": "When early-born, rosy-fingered Dawn appeared."}, {"t": "full", "img": ["103"], "pos": "p-br", "el": "Ο δρόμος είναι σχεδόν άδειος αυτή την ώρα.", "en": "The street is almost empty at this hour."}, {"t": "full", "img": ["012"], "pos": "p-br", "el": "Η είσοδος αρχίζει να γεμίζει κόσμο.", "en": "People begin to gather at the entrance."}, {"t": "full", "img": ["094"]}, {"t": "full", "img": ["146"], "pos": "p-br", "el": "Ένα τραπέζι στη σκιά, πριν αρχίσει η μέρα.", "en": "A table in the shade, before the day begins."}, {"t": "mix", "img": ["121", "149"], "bm": "overlay", "pos": "p-br", "el": "Στη Λευκωσία, η καθημερινότητα συνεχίζεται και στις δύο πλευρές.", "en": "In Nicosia, everyday life continues on both sides."}, {"t": "end", "word": "Λευκωσία", "en": "Nicosia"}]}];
+  var SECS = [{"prof": 15, "dir": "prologue", "items": [{"t": "full", "img": ["001"], "dim": 0.75, "cls": "title", "pos": "p-bl", "chap": "Όνειρο στη Λευκωσία", "el": "Όνειρο στη Λευκωσία", "en": "A dream in Nicosia"}, {"t": "full", "img": ["170"], "dim": 0.72}, {"t": "full", "img": ["198"], "pos": "p-tl", "cls": "q scrim", "dim": 0.8, "el": "τοῖς ἐγρηγορόσιν ἕνα καὶ κοινὸν κόσμον εἶναι, τῶν δὲ κοιμωμένων ἕκαστον εἰς ἴδιον ἀναστρέφεσθαι.", "src": "Ἡράκλειτος · Πλούταρχος, Ἠθικά 166C", "en": "The waking share one common world; each sleeper turns away into a private one."}]}, {"prof": 16, "dir": "midday", "items": [{"t": "chap", "bg": "002", "word": "Μεσημέρι", "en": "Midday", "chap": "Μεσημέρι", "separateTextAfter": true}, {"t": "mix", "img": ["128", "002"], "bm": "screen", "pos": "p-br", "el": "Στα τζάμια, ο ουρανός φαίνεται λίγο πιο κοντά.", "en": "In the windows, the sky seems a little closer."}, {"t": "full", "img": ["003"], "dim": 0.85, "pos": "p-tl", "cls": "q scrim", "el": "Καινούριους τόπους δεν θα βρεις, δεν θά βρεις άλλες θάλασσες.\nΗ πόλις θα σε ακολουθεί.", "src": "Κ. Π. Καβάφης · Η πόλις 9–10", "en": "You will find no new lands, you will find no other seas.\nThe city will follow you."}, {"t": "slices", "img": ["066"], "pos": "p-bl", "el": "Το μεσημέρι, οι δρόμοι αδειάζουν για λίγο.", "en": "At midday, the streets empty for a while.", "separateTextAfter": true}, {"t": "full", "img": ["040"], "pos": "p-br", "el": "Το φανάρι είναι στο πορτοκαλί.", "en": "The light is amber.", "opNarrow": "92% 50%"}, {"t": "full", "img": ["041"]}, {"t": "full", "img": ["057"], "pos": "p-bl", "el": "Οι σκιές φτάνουν ως την απέναντι πλευρά.", "en": "The shadows reach the other side of the street."}, {"t": "full", "img": ["083"], "dim": 0.95, "pos": "p-tr", "el": "Κανείς δεν φαίνεται να βιάζεται.", "en": "No one seems to be in a hurry."}, {"t": "mix", "img": ["081", "082"], "bm": "multiply", "mop": 0.92, "mrb": 120, "dim": 1.5, "pos": "p-bl", "el": "Τα κτίρια μένουν ακίνητα μέσα στο δυνατό φως.", "en": "The buildings stand still in the hard light."}, {"t": "full", "img": ["230"], "op": "100% 50%", "nz": 1}, {"t": "full", "img": ["143"]}, {"t": "full", "img": ["071"], "op": "50% 100%", "nz": 1, "pos": "p-bl", "el": "Οι σκιές πέφτουν στην άσφαλτο.", "en": "Shadows fall across the asphalt.", "cls": "scrim", "separateTextAfter": true}]}, {"prof": 6, "dir": "gardens", "items": [{"t": "chap", "bg": "130", "word": "Δέντρα", "en": "Trees", "chap": "Δέντρα", "separateTextAfter": true}, {"t": "full", "img": ["130"], "gs": 1, "pos": "p-bl", "cls": "q", "el": "οἵη περ φύλλων γενεή, τοίη δὲ καὶ ἀνδρῶν.", "src": "Ὅμηρος · Ἰλιάς Ζ΄ 146", "en": "As is the generation of leaves, so is that of men."}, {"t": "tri", "img": ["239", "136", "135"], "gs": 1}, {"t": "full", "img": ["131"], "gs": 0.9, "pos": "p-tr", "el": "Στην πόλη, κάθε εποχή αφήνει διαφορετικό χρώμα στα δέντρα.", "en": "In the city, each season leaves a different colour on the trees."}, {"t": "mix", "img": ["141", "142"], "bm": "screen", "gs": 0.75}, {"t": "full", "img": ["174"], "gs": 0.55, "pos": "p-bl", "cls": "q scrim", "el": "ἔνθα δὲ δένδρεα μακρὰ πεφύκασι τηλεθόωντα.", "src": "Ὅμηρος · Ὀδύσσεια Η΄ 114", "en": "There tall trees grow, in full leaf.", "separateTextAfter": true}, {"t": "mix", "img": ["181", "174"], "bm": "screen", "gs": 0.4, "pos": "p-br", "el": "Τα ανθισμένα δέντρα μυρίζουν πριν τα προσέξεις.", "en": "You smell the flowering trees before you notice them.", "separateTextAfter": true}, {"t": "full", "img": ["177"], "gs": 0.22, "pos": "p-br", "el": "Ακόμη και τον χειμώνα, οι αυλές γεμίζουν άνθη.", "en": "Even in winter, the courtyards fill with blossoms."}, {"t": "mix", "img": ["184", "177"], "bm": "lighten", "gs": 0.12}, {"t": "full", "img": ["175"], "gs": 0.05}, {"t": "tri", "img": ["186", "187", "188"], "gs": 0}, {"t": "full", "img": ["199"], "gs": 0, "pos": "p-bl", "cls": "q", "el": "τάων οὔ ποτε καρπὸς ἀπόλλυται οὐδ’ ἀπολείπει χείματος οὐδὲ θέρευς.", "src": "Ὅμηρος · Ὀδύσσεια Η΄ 117–118", "en": "Their fruit never perishes, nor fails, in winter or in summer.", "separateTextAfter": true}, {"t": "full", "img": ["189"], "gs": 0, "pos": "p-bl", "el": "Η μιμόζα ξεχωρίζει ακόμη κι από απέναντι.", "en": "You can spot the mimosa from across the street."}, {"t": "mix", "img": ["202", "201"], "bm": "lighten", "gs": 0}, {"t": "slices", "img": ["183"], "gs": 0}, {"t": "full", "img": ["197"], "gs": 0}, {"t": "full", "img": ["182"], "gs": 0}]}, {"prof": 8, "dir": "market", "items": [{"t": "chap", "bg": "219", "word": "Αγορά", "en": "Market", "chap": "Αγορά", "separateTextAfter": true}, {"t": "full", "img": ["150"], "pos": "p-bl", "el": "Το πρωί, στην αγορά ακούγονται τιμές, χαιρετισμοί και παζάρια.", "en": "In the morning market, you hear prices, greetings and bargaining."}, {"t": "full", "img": ["219"]}, {"t": "full", "img": ["151"], "op": "50% 0%", "nz": 1}, {"t": "tri", "img": ["152", "153", "222"], "pos": "p-br", "el": "Ένα και είκοσι πέντε. Ένα και πενήντα.", "en": "One twenty-five. One fifty.", "rowsNarrow": true, "cls": "scrim", "separateTextAfter": true}, {"t": "full", "img": ["220"], "pos": "p-bl", "el": "Ένα καλάθι σαλιγκάρια στον πάγκο, δίπλα στις ντομάτες.", "en": "A basket of snails on the stall, next to the tomatoes.", "separateTextAfter": true}, {"t": "full", "img": ["221"], "pos": "p-bl", "el": "Δίπλα στις πατάτες, ανθοί κολοκυθιάς.", "en": "Beside the potatoes, squash blossoms."}, {"t": "mix", "img": ["026", "100"], "bm": "overlay", "mop": 0.55, "pos": "p-tl", "el": "Στα τραπέζια, οι κουβέντες μπλέκονται με τον θόρυβο του δρόμου.", "en": "At the tables, conversations mingle with the noise of the street."}, {"t": "mix", "img": ["027", "112"], "bm": "overlay", "mop": 0.55, "pos": "p-tl"}, {"t": "full", "img": ["043"], "pos": "p-br", "el": "Τα ποδήλατα μένουν δεμένα έξω από τα μαγαζιά.", "en": "Bicycles stay locked outside the shops.", "separateTextAfter": true}, {"t": "mix", "img": ["072", "076"], "bm": "screen", "pos": "p-bl", "el": "Το βράδυ, τη θέση των φωνών παίρνουν οι κιθάρες.", "en": "By evening, guitars take over from voices.", "separateTextAfter": true}]}, {"prof": 9, "dir": "walls", "items": [{"t": "chap", "bg": "147", "word": "Τείχη", "en": "Walls", "chap": "Τείχη", "separateTextAfter": true}, {"t": "full", "img": ["147"], "pos": "p-bl", "el": "Στη στροφή, τα γκράφιτι συνεχίζονται.", "en": "The graffiti continues around the bend."}, {"t": "full", "img": ["148"]}, {"t": "tri", "img": ["054", "029", "137"], "tpos": ["20% 50%", "63% 50%", "72% 50%"], "tdrift": [1, 0, 1], "tscale": [1.22, 1.04, 1.22], "pos": "p-br", "el": "Ένα μάτι κοιτάζει τον δρόμο.", "en": "An eye looks out onto the street.", "rowsNarrow": true, "cls": "scrim", "separateTextAfter": true}, {"t": "full", "img": ["038"], "pos": "p-bl", "el": "Απαγορεύεται η στάση και η στάθμευση.", "en": "No stopping or parking."}, {"t": "full", "img": ["238"], "pan": 1.22}, {"t": "mix", "img": ["013", "009"], "bm": "normal", "mop": 0.96, "dim": 1.7, "xf": 1}, {"t": "full", "img": ["185"], "pos": "p-tl", "op": "100% 50%", "nz": 1, "cls": "q scrim", "el": "Χωρίς περίσκεψιν, χωρίς λύπην, χωρίς αιδώ\nμεγάλα κ’ υψηλά τριγύρω μου έκτισαν τείχη.", "src": "Κ. Π. Καβάφης · Τείχη 1–2", "en": "Without thought, without pity, without shame,\nthey built great high walls around me."}, {"t": "mix", "img": ["045", "044"], "bm": "overlay"}, {"t": "full", "img": ["000"], "pos": "p-bl", "cls": "q", "el": "ἄνδρες γὰρ πόλις, καὶ οὐ τείχη οὐδὲ νῆες ἀνδρῶν κεναί.", "src": "Θουκυδίδης · Ζ΄ 77.7", "en": "For it is people who make a city, not walls or ships without crews.", "gapAfter": 0.72}]}, {"prof": 10, "dir": "shadows", "items": [{"t": "chap", "bg": "058", "word": "Σκιές", "en": "Shadows", "chap": "Σκιές", "delaySubtitle": true, "separateTextAfter": true}, {"t": "full", "img": ["005"], "pos": "p-br", "el": "Στον τοίχο, η σκιά είναι ψηλότερη από το άγαλμα.", "en": "On the wall, the shadow stands taller than the statue."}, {"t": "full", "img": ["058"]}, {"t": "full", "img": ["079"]}, {"t": "full", "img": ["213"], "pos": "p-bl", "cls": "q", "el": "τρὶς δέ μοι ἐκ χειρῶν σκιῇ εἴκελον ἢ καὶ ὀνείρῳ ἔπτατ’.", "src": "Ὅμηρος · Ὀδύσσεια Λ΄ 207–208", "en": "Three times she flew from my hands, like a shadow or a dream."}, {"t": "full", "img": ["010"], "op": "0% 0%", "nz": 1}, {"t": "mix", "img": ["062", "063"], "bm": "overlay"}, {"t": "full", "img": ["235"]}, {"t": "full", "img": ["215"], "op": "40% 100%", "nz": 1, "pos": "p-tl", "el": "Κάποιος κατηφορίζει. Ο δρόμος είναι πιο κάτω.", "en": "Someone walks downhill. The street is farther down."}, {"t": "full", "img": ["053"]}, {"t": "full", "img": ["231"], "op": "0% 0%", "nz": 1}, {"t": "full", "img": ["236"]}, {"t": "full", "img": ["218"], "pos": "p-bl", "cls": "q", "el": "σκιᾶς ὄναρ ἄνθρωπος.", "src": "Πίνδαρος · Πυθιόνικοι Η΄ 95–96", "en": "A human being is a shadow’s dream.", "separateTextAfter": true}]}, {"prof": 7, "dir": "figures", "items": [{"t": "chap", "bg": "171", "word": "Πρόσωπα", "en": "Faces", "chap": "Πρόσωπα"}, {"t": "full", "img": ["171"], "pos": "p-br", "el": "Τα μανεκέν κοιτούν τον δρόμο.", "en": "The mannequins watch the street.", "fitNarrow": true}, {"t": "full", "img": ["180"]}, {"t": "full", "img": ["056"], "op": "50% 0%", "nz": 1}, {"t": "mix", "img": ["095", "216"], "bm": "screen"}, {"t": "full", "img": ["234"], "pos": "p-tl", "el": "Πίσω από το τζάμι, μια καρέκλα. Πάνω του, ο δρόμος.", "en": "Behind the glass, a chair. In the reflection, the street.", "gapAfter": 1.35}, {"t": "full", "img": ["193"], "pos": "p-bl", "cls": "q", "el": "ὁ Σιμωνίδης τὴν μὲν ζῳγραφίαν ποίησιν σιωπῶσαν προσαγορεύει, τὴν δὲ ποίησιν ζῳγραφίαν λαλοῦσαν.", "src": "Σιμωνίδης · Πλούταρχος, Ἠθικά 346F", "en": "Simonides calls painting silent poetry and poetry painting that speaks.", "fitNarrow": true, "gapAfter": 1.35}, {"t": "mix", "img": ["193", "205"], "bm": "screen"}, {"t": "full", "img": ["237"], "pan": 1.2}, {"t": "full", "img": ["215"], "op": "40% 100%", "nz": 1}, {"t": "full", "img": ["022"], "pos": "p-bl", "el": "Μια γάτα περνά μέσα από το φως.", "en": "A cat crosses the pool of light."}, {"t": "full", "img": ["207"], "pos": "p-tr", "el": "Πάνω απ’ το γραμματοκιβώτιο, μια γάτα ξαπλωμένη.", "en": "A cat lies above the letterbox."}, {"t": "full", "img": ["161"]}]}, {"prof": 11, "dir": "waters", "items": [{"t": "chap", "bg": "134", "word": "Ύδατα", "en": "Waters", "chap": "Ύδατα", "separateTextAfter": true}, {"t": "full", "img": ["129"], "pos": "p-bl", "cls": "q", "el": "ἄριστον μὲν ὕδωρ.", "src": "Πίνδαρος · Ὀλυμπιόνικοι Α΄ 1", "en": "Water is best."}, {"t": "full", "img": ["178"]}, {"t": "full", "img": ["134"]}, {"t": "full", "img": ["133"]}, {"t": "full", "img": ["194"], "pos": "p-bl", "el": "Μόλις που ξεχωρίζουν τα φυτά πίσω απ’ το τζάμι.", "en": "The plants are barely visible through the glass."}, {"t": "full", "img": ["122"]}, {"t": "mix", "img": ["085", "086"], "bm": "screen", "pos": "p-br", "el": "Τα σύννεφα στο τζάμι. Πίσω του, ένα πρόσωπο.", "en": "Clouds in the glass. Behind it, a face."}, {"t": "full", "img": ["067"]}, {"t": "full", "img": ["163"], "pos": "p-bl", "cls": "q", "el": "ποταμοῖς τοῖς αὐτοῖς ἐμβαίνομέν τε καὶ οὐκ ἐμβαίνομεν.", "src": "Αποδίδεται στον Ηράκλειτο · DK 22 B49a", "en": "We step and do not step into the same rivers."}, {"t": "full", "img": ["191"], "op": "100% 100%", "nz": 1, "pos": "p-tl", "el": "Ένα κίτρινο λάστιχο στην αυλή.", "en": "A yellow hose in the yard."}]}, {"prof": 12, "dir": "dusk", "items": [{"t": "chap", "bg": "179", "word": "Δύση", "en": "Dusk", "chap": "Δύση"}, {"t": "full", "img": ["179"], "pos": "p-tr", "el": "Τα σύννεφα φωτίζονται ακόμη στις άκρες.", "en": "The edges of the clouds are still lit."}, {"t": "full", "img": ["210"], "op": "50% 0%", "nz": 1}, {"t": "full", "img": ["233"]}, {"t": "full", "img": ["109"]}, {"t": "mix", "img": ["092", "093"], "bm": "screen", "pos": "p-bl", "el": "Στην πρόσοψη, κηλίδες φωτός.", "en": "Patches of light on the façade.", "separateTextAfter": true}, {"t": "full", "img": ["033"], "pos": "p-bl", "cls": "q", "el": "Ἔσπερε, πάντα φέρων ὅσα φαίνολις ἐσκέδασ’ Αὔως.", "src": "Σαπφώ · 104a.1 (Voigt)", "en": "Evening star, you bring back all that bright Dawn scattered."}, {"t": "full", "img": ["064"]}, {"t": "full", "img": ["168"], "pos": "p-tl p-narrow-bl", "cls": "q", "el": "δύσετό τ’ ἠέλιος σκιόωντό τε πᾶσαι ἀγυιαί.", "src": "Ὅμηρος · Ὀδύσσεια Λ΄ 12", "en": "The sun set, and all the streets fell into shadow.", "separateTextAfter": true}, {"t": "full", "img": ["004"], "pos": "p-bl", "cls": "q scrim", "el": "εὕδουσι δ’ ὀρέων κορυφαί τε καὶ φάραγγες.", "src": "Ἀλκμάν · PMG 89.1", "en": "The mountain peaks and the ravines are asleep."}, {"t": "full", "img": ["195"]}, {"t": "full", "img": ["217"]}]}, {"prof": 13, "dir": "night", "items": [{"t": "chap", "bg": "214", "word": "Νύχτα", "en": "Night", "chap": "Νύχτα"}, {"t": "full", "img": ["214"], "pos": "p-tr", "el": "Ο φανοστάτης φωτίζει τα δέντρα.", "en": "The streetlamp lights the trees.", "separateTextAfter": true}, {"t": "full", "img": ["006"], "pos": "p-tl", "el": "Στον σχεδόν άδειο δρόμο, το πρατήριο μένει ανοιχτό.", "en": "On the nearly empty road, the petrol station stays open."}, {"t": "mix", "img": ["124", "008"], "bm": "lighten"}, {"t": "full", "img": ["125"], "pos": "p-tl", "el": "Δυο γάτες στην άκρη του μονοπατιού.", "en": "Two cats at the edge of the path."}, {"t": "full", "img": ["232"]}, {"t": "full", "img": ["212"], "pos": "p-tr", "op": "50% 100%", "nz": 1, "el": "Στην πρόσοψη λάμπει ο σταυρός του φαρμακείου.", "en": "The pharmacy cross glows on the façade.", "gapAfter": 1.4, "separateTextAfter": true}, {"t": "full", "img": ["156"], "pos": "p-tl p-tl-high", "cls": "q", "el": "δέδυκε μὲν ἀ σελάννα\nκαὶ Πληΐαδες, μέσαι δὲ\nνύκτες, παρὰ δ’ ἔρχετ’ ὤρα·\nἔγω δὲ μόνα κατεύδω.", "src": "Αποδίδεται στη Σαπφώ · 168B (Voigt)", "en": "The moon and the Pleiades\nhave set. It’s midnight.\nTime passes, and I lie alone.", "gapAfter": 1.4}, {"t": "full", "img": ["211"], "pos": "p-br", "el": "Μπροστά, άδεια τραπέζια. Στο βάθος, κόσμος.", "en": "Empty tables in front. People farther back.", "separateTextAfter": true}, {"t": "full", "img": ["069"], "pos": "p-bl", "el": "Η βουκαμβίλια ανθίζει ακόμη κάτω από τον φανοστάτη.", "en": "The bougainvillea is still flowering beneath the streetlight."}, {"t": "full", "img": ["031"], "op": "0% 50%", "nz": 1}, {"t": "full", "img": ["160"], "pos": "p-br", "el": "Κόσμος κάτω από τα κρεμαστά φώτα.", "en": "People beneath the hanging lights."}, {"t": "full", "img": ["162"]}]}, {"prof": 14, "dir": "dawn", "items": [{"t": "chap", "bg": "105", "word": "Ξημέρωμα", "en": "Dawn", "chap": "Ξημέρωμα", "separateTextAfter": true}, {"t": "full", "img": ["105"], "pos": "p-bl", "el": "Ο δρόμος είναι ακόμη στη σκιά.", "en": "The street is still in shadow."}, {"t": "full", "img": ["102"]}, {"t": "full", "img": ["052"], "pos": "p-bl", "cls": "q", "el": "ἦμος δ’ ἠριγένεια φάνη ῥοδοδάκτυλος Ἠώς.", "src": "Ὅμηρος · Ὀδύσσεια Β΄ 1", "en": "When early-born, rosy-fingered Dawn appeared."}, {"t": "full", "img": ["103"]}, {"t": "full", "img": ["012"], "pos": "p-br", "el": "Στην είσοδο, μια γυναίκα με το χέρι ψηλά.", "en": "At the entrance, a woman with one hand raised.", "opNarrow": "71% 50%"}, {"t": "full", "img": ["094"]}, {"t": "full", "img": ["146"], "pos": "p-br", "el": "Ένα τραπέζι κάτω από το δέντρο.", "en": "A table beneath the tree.", "gapAfter": 1.35}, {"t": "mix", "img": ["121", "149"], "bm": "overlay", "gapAfter": 1.5}, {"t": "end", "word": "Λευκωσία", "en": "Nicosia"}]}];
   var B = [];
   SECS.forEach(function (sec) { sec.items.forEach(function (b, i) { b.prof = sec.prof; b.local = i + 1; b.sec = sec.dir; B.push(b); }); });
   var N = B.length, STEP = 0.72;
+  var sceneCenters = [0];
+  for (var index = 1; index < N; index++) {
+    sceneCenters.push(sceneCenters[index - 1] + STEP * (B[index - 1].gapAfter || 1));
+  }
 
   // ---- build -----------------------------------------------------------------
   var stage = document.getElementById('stage');
@@ -169,7 +249,11 @@ html.credopen { overflow: hidden; }
     d.style.zIndex = k + 1;
     b.node = d; b.imgs = []; b.words = []; b.ghosts = [];
     if (b.t === 'full') {
-      b.main = mkimg('ph', d, b.img[0]); b.imgs.push(b.main);
+      if (b.fitNarrow) {
+        d.classList.add('fit-narrow');
+        b.imgs.push(mkimg('ph bgblur fit-background', d, b.img[0]));
+      }
+      b.main = mkimg(b.fitNarrow ? 'ph fit-photo' : 'ph', d, b.img[0]); b.imgs.push(b.main);
       b.gh = mkimg('ph ghost', d, b.img[0]); b.imgs.push(b.gh);
     } else if (b.t === 'frame') {
       b.bgi = mkimg('ph bgblur', d, b.img[0]); b.imgs.push(b.bgi);
@@ -184,10 +268,11 @@ html.credopen { overflow: hidden; }
       b.mw = el('div', 'mixw', d); b.mw.style.mixBlendMode = b.bm || 'screen';
       b.mo = mkimg('ph', b.mw, b.img[1]); b.imgs.push(b.mo);
     } else if (b.t === 'tri') {
-      var tw = el('div', 'tri', d); b.cols = []; b.cimgs = [];
+      var tw = el('div', b.rowsNarrow ? 'tri rows-narrow' : 'tri', d); b.cols = []; b.cimgs = [];
       for (var c = 0; c < 3; c++) {
         var col = el('div', 'col', tw); var ci = mkimg('', col, b.img[c]);
-        b.imgs.push(ci); b.cols.push(col); b.cimgs.push(ci); if (b.tpos && b.tpos[c]) ci.style.objectPosition = b.tpos[c];
+        b.imgs.push(ci); b.cols.push(col); b.cimgs.push(ci);
+        if (b.tpos && b.tpos[c]) ci.style.setProperty('--panel-position', b.tpos[c]);
       }
     } else if (b.t === 'slices') {
       var wrap = el('div', 'slices', d); b.sls = [];
@@ -210,18 +295,27 @@ html.credopen { overflow: hidden; }
     if (b.el) {
       var tx = el('div', 'txt ' + (b.pos || 'p-bl') + (b.cls ? ' ' + b.cls : ''), d);
       var h = el('p', 'el', tx);
-      b.el.split(' ').forEach(function (w) { var s = el('span', 'w', h); s.textContent = w; b.words.push(s); });
+      b.el.split('\n').forEach(function (line, index) {
+        if (index > 0) el('br', '', h);
+        line.split(' ').forEach(function (w) { var s = el('span', 'w', h); s.textContent = w; b.words.push(s); });
+      });
       if (b.src) { var sp = el('p', 'src', tx); sp.textContent = b.src; }
       b.trn = el('p', 'tr', tx);
       b.txt = tx;
     }
   });
 
-  B.forEach(function (b) { if (b.op) b.imgs.forEach(function (im) { im.style.objectPosition = b.op; }); });
+  B.forEach(function (b) {
+    if (b.op) b.node.style.setProperty('--photo-position', b.op);
+    if (b.opNarrow) b.node.style.setProperty('--portrait-photo-position', b.opNarrow);
+  });
   (function () { var c = 0; B.forEach(function (b, i) { if (b.t === 'chap') c++; b.ci = c; }); })();
   B.forEach(function (b) {
-    if (b.trn) b.trn.textContent = b.en || '';
-    if (b.sub) b.sub.textContent = b.en || '';
+    var translation = b.trn || b.sub;
+    if (translation) {
+      translation.lang = 'en';
+      translation.textContent = b.en || '';
+    }
   });
 
   // chapter -> sound profile (0 intro, 1 midday, 2 shadows, 3 dusk, 4 night, 5 dawn)
@@ -633,15 +727,29 @@ html.credopen { overflow: hidden; }
 
   // credits panel
   var cred = document.getElementById('credits'), credClose = document.getElementById('credclose'), credLink = document.getElementById('credlink');
-  function openCred() { cred.hidden = false; document.documentElement.classList.add('credopen'); cred.scrollTop = 0; credClose.focus(); }
-  function closeCred() {
-    cred.hidden = true; document.documentElement.classList.remove('credopen');
-    if (location.hash === '#credits') { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { location.hash = ''; } }
-    credLink.focus();
+  function openCred() {
+    if (cred.open) return;
+    cred.showModal();
+    document.documentElement.classList.add('credopen');
+    cred.scrollTop = 0;
   }
   credLink.addEventListener('click', function (e) { e.preventDefault(); openCred(); });
-  credClose.addEventListener('click', closeCred);
-  addEventListener('keydown', function (e) { if (e.key === 'Escape' && !cred.hidden) closeCred(); });
+  credClose.addEventListener('click', function () { cred.close(); });
+  cred.addEventListener('close', function () {
+    if (cred.open) return;
+    document.documentElement.classList.remove('credopen');
+    if (location.hash === '#credits') history.replaceState(null, '', location.pathname + location.search);
+    credLink.focus({ preventScroll: true });
+  });
+  cred.addEventListener('keydown', function (e) {
+    if (e.key !== 'Tab') return;
+    var controls = cred.querySelectorAll('button, a[href]');
+    var first = controls[0], last = controls[controls.length - 1];
+    if (document.activeElement === (e.shiftKey ? first : last)) {
+      e.preventDefault();
+      (e.shiftKey ? last : first).focus();
+    }
+  });
   if (location.hash === '#credits') openCred();
   addEventListener('hashchange', function () { if (location.hash === '#credits') openCred(); });
 
@@ -658,7 +766,7 @@ html.credopen { overflow: hidden; }
   var spacer = document.getElementById('spacer'), vh = innerHeight, vw = innerWidth;
   function size() {
     vh = innerHeight; vw = innerWidth;
-    spacer.style.height = Math.round(vh * (1 + (N - 1) * STEP)) + 'px';
+    spacer.style.height = Math.round(vh * (1 + sceneCenters[N - 1])) + 'px';
   }
   size(); addEventListener('resize', size);
 
@@ -667,19 +775,25 @@ html.credopen { overflow: hidden; }
 
   // ---- glitch envelope -------------------------------------------------------
   var burstEnv = 0, burstAmp = 1, burstStart = -1, burstDur = 700, nextBurst = 2200;
-  function triggerBurst(a) { burstStart = performance.now(); burstAmp = a || (0.55 + Math.random() * 0.45); burstDur = 520 + Math.random() * 420; }
+  function triggerBurst(a) {
+    if (motionPreference.matches) return;
+    burstStart = performance.now(); burstAmp = a || (0.55 + Math.random() * 0.45); burstDur = 520 + Math.random() * 420;
+  }
   window.dream = { burst: function () { triggerBurst(1); } };
 
   var lastBest = 0, lastY = scrollY, lastT = performance.now(), vel = 0, curChap = '';
   var hint = document.getElementById('hint'), chapname = document.getElementById('chapname');
-  var dot = document.querySelector('#prog i'), prog = document.getElementById('prog');
+  var dot = document.querySelector('#prog i'), prog = document.getElementById('prog'), grain = document.getElementById('grain');
 
   function frame(now) {
+    var RM = motionPreference.matches;
     var dt = Math.max(1, now - lastT); lastT = now;
     var y = scrollY, dy = Math.abs(y - lastY); lastY = y;
     vel += ((dy / dt * 1000) - vel) * 0.12;
 
-    if (!RM) {
+    if (RM) {
+      burstStart = -1; burstEnv = 0;
+    } else {
       if (now > nextBurst && burstStart < 0) { triggerBurst(); nextBurst = now + 3800 + Math.random() * 5200; }
       if (burstStart >= 0) {
         var u = (now - burstStart) / burstDur;
@@ -687,12 +801,18 @@ html.credopen { overflow: hidden; }
       }
     }
     var G = RM ? 0 : Math.max(burstEnv, Math.min(0.75, vel / 4200));
-    var T = now / 1000;
-    var t = y / (vh * STEP);
+    var T = RM ? 0 : now / 1000;
+    var scrollUnits = y / vh;
+    var rightScene = sceneCenters.findIndex(function (center) { return center > scrollUnits; });
+    var t = N - 1;
+    if (rightScene > 0) {
+      var leftCenter = sceneCenters[rightScene - 1];
+      t = rightScene - 1 + (scrollUnits - leftCenter) / (sceneCenters[rightScene] - leftCenter);
+    }
 
     var best = 0, bestO = -1;
     for (var k = 0; k < N; k++) {
-      var b = B[k], d = t - k, ad = Math.abs(d);
+      var b = B[k], offset = t - k, ad = Math.abs(offset);
       var o = sm(1 - (ad - 0.15) / 0.7);
       if (ad < 3.2 && !b.loaded) { b.loaded = true; b.imgs.forEach(function (im) { if (!im.src) im.src = im.dataset.src; }); }
       if (o <= 0.004) { if (b.vis) { b.node.style.visibility = 'hidden'; b.vis = false; } continue; }
@@ -701,6 +821,8 @@ html.credopen { overflow: hidden; }
       if (b.dim && !b.dimSet && b.main) { b.main.style.filter = 'brightness(' + b.dim + ')'; b.dimSet = 1; }
       if (b.gs !== undefined) { var gv = Math.max(0, b.gs - G * 1.4); gv = Math.round(gv * 50) / 50; if (gv !== b.gsv) { b.gsv = gv; b.node.style.filter = gv > 0 ? 'grayscale(' + gv + ')' : ''; } }
       if (o > bestO) { bestO = o; best = k; }
+      // Keep scroll-driven dissolves while holding each scene's composition still.
+      var d = RM ? 0 : offset;
       var g = G * o;
       var zoom = RM ? 1.03 : 1.04 + 0.09 * (d + 1) / 2 + 0.01 * Math.sin(T * 0.4 + k);
       if (b.nz) zoom = 1.0;
@@ -742,7 +864,7 @@ html.credopen { overflow: hidden; }
         b.mw.style.opacity = Math.min(1, (b.mop || 0.7) + (b.mop >= 0.9 ? 0 : 0.18 * Math.sin(T * 0.5 + k)) + g * 0.15).toFixed(3);
         if (b.xf) {
           if (!b.xfSet) { b.xfSet = 1; b.mw.style.webkitMaskImage = 'none'; b.mw.style.maskImage = 'none'; }
-          var xu = Math.min(1, Math.max(0, (d + 0.32) / 0.64)); xu = xu * xu * (3 - 2 * xu);
+          var xu = Math.min(1, Math.max(0, (offset + 0.32) / 0.64)); xu = xu * xu * (3 - 2 * xu);
           b.mw.style.opacity = Math.min(1, xu + g * 0.2 * (1 - xu)).toFixed(3);
         }
         b.mo.style.transform = 'translate3d(' + (-d * vw * 0.05 + g * 24) + 'px,' + (-ty * 0.5) + 'px,0) scale(' + (1.1 + g * 0.04) + ')';
@@ -769,7 +891,19 @@ html.credopen { overflow: hidden; }
         b.big.style.opacity = (1 - 0.35 * g * Math.abs(Math.sin(T * 30))).toFixed(2);
       }
 
-      if (b.txt) {
+      // On narrow screens, hand off overlapping text at the midpoint of the photo dissolve.
+      // Keep the Greek chapter title on the original dissolve.
+      var separateTextBefore = k > 0 && B[k - 1].separateTextAfter;
+      if (b.delaySubtitle || separateTextBefore || b.separateTextAfter) {
+        var textOpacity = b.delaySubtitle ? sm((offset + 0.16) / 0.16) : 1;
+        if (vw <= 640) {
+          if (separateTextBefore) textOpacity *= sm((offset + 0.5) / 0.25);
+          if (b.separateTextAfter) textOpacity *= sm((0.5 - offset) / 0.25);
+        }
+        (b.txt || b.sub).style.opacity = textOpacity === 1 ? '' : textOpacity.toFixed(3);
+      }
+
+      if (b.txt && !b.src) {
         var sh = RM ? 0 : d * vw * 0.07;
         b.txt.style.transform = (b.pos === 'p-c' ? 'translate(-50%,-50%) ' : '') + 'translate3d(' + (sh + g * 14) + 'px,' + (g * -4) + 'px,0)';
         var el0 = b.txt.firstChild;
@@ -790,10 +924,12 @@ html.credopen { overflow: hidden; }
     hint.classList.toggle('off', y > 40);
     var pr = Math.min(1, y / Math.max(1, document.documentElement.scrollHeight - vh));
     dot.style.top = (pr * (prog.clientHeight - 3)) + 'px';
-    document.getElementById('grain').style.transform = 'translate(' + ((Math.floor(now / 90) % 7) * -8) + 'px,' + ((Math.floor(now / 90) % 5) * -9) + 'px)';
+    grain.style.transform = RM ? '' : 'translate(' + ((Math.floor(now / 90) % 7) * -8) + 'px,' + ((Math.floor(now / 90) % 5) * -9) + 'px)';
     requestAnimationFrame(frame);
   }
   // prefetch first beats immediately
   requestAnimationFrame(frame);
 })();
 </script>
+</body>
+</html>
